@@ -45,19 +45,19 @@
                 </div>
                 <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
                     <ul class="nav navbar-nav">
-                        <li><a href="#" onclick="drawAbout()">Om</a></li>
-                        <li><a href="#" onclick="drawDisclaimer()">Disclaimer</a></li>
-                        <li><a href="#" onclick="drawLicenseMessage()">Licens</a></li>
-                        <li><a href="#" onclick="drawCookieMessage()">Kakor</a></li>
-                        <li><a href="#" onclick="drawBoardInfo()">Möjliga rutor</a></li>
-                        <li><a href="#" onclick="generateNewBoard()">Generera ny bricka</a></li>
+                        <li><a href="#" onclick="menu.about()">Om</a></li>
+                        <li><a href="#" onclick="menu.disclaimer()">Disclaimer</a></li>
+                        <li><a href="#" onclick="menu.license()">Licens</a></li>
+                        <li><a href="#" onclick="menu.cookies()">Kakor</a></li>
+                        <li><a href="#" onclick="menu.board_info()">Möjliga rutor</a></li>
+                        <li><a href="#" onclick="menu.generate_new_board()">Generera ny bricka</a></li>
                     </ul>
                 </div>
             </div>
         </nav>
         <div class="container" id="main-bingo-content">
             <div class="row">
-                <div id="bingo-container" class="col-xs-12  col-s-10 col-s-offset-1 col-md-8 col-md-offset-2 col-lg-8 col-md-offset-2"></div>
+                <div id="bingo-container" class="col-xs-12 col-sm-10 col-sm-offset-1 col-md-8 col-md-offset-2 col-lg-8 col-lg-offset-2"></div>
             </div>
         </div>
     </body>
@@ -65,7 +65,11 @@
     <script src="https://cdn.jsdelivr.net/gh/Agezao/confetti-js/dist/index.min.js"
         integrity="sha256-p6aQfSnK5puy5yn9xCIyBjJKv5FFMhVoHvJqT7ZGdZU=" crossorigin="anonymous"></script>
     <script src="app.js"></script>
+    <script src="menu.js"></script>
     <script>
-        $(document).ready(function () { app = BingoApp(); })
+        $(document).ready(function () { 
+            app = new BingoApp(); 
+            menu = new Menu(); 
+        })
     </script>
 </html>

@@ -1,86 +1,82 @@
-.bingo-table {
-    border: 1px solid black;
+.bingo-embed-wrapper {
+  --grid-size: 5;
+
+  container-type: inline-size;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  box-sizing: border-box;
+
+  /* Matches Bootstrap 3.3.7 & your original look, with narrow fallbacks */
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.bingo-row {
-    border: 1px solid black;
-    height: width / 5;
+.bingo-board {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--grid-size), minmax(0, 1fr));
+
+  /* Thin, subtle 1px grid lines like the reference image */
+  gap: 1px;
+  background-color: #888888;
+  border: 1px solid #888888;
+  border-radius: 0;
+
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
 }
 
 .bingo-cell {
-    border: 1px solid black;
-    width: 20%;
-}
+  width: 100%;
+  height: 100%;
+  margin: 0;
 
-.bingo-cell-container {
-    display: flex;
-    padding: 1%;
-    text-align: center;
-    justify-content: center;
-    align-items: center;
-}
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 6px; /* Reclaims ~12px per cell compared to 12px padding */
 
-/* Large Devices, Wide Screens */
-@media only screen and (max-width : 1200px) {
-    .bingo-cell p {
-        font-size:13px;
-    }
-}
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 
-/* Medium Devices, Desktops */
-@media only screen and (max-width : 992px) {
-    .bingo-cell p {
-        font-size:12px;
-    }
-}
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+  -webkit-hyphens: none;
 
-/* Small Devices, Tablets */
-@media only screen and (max-width : 768px) {
-    .bingo-cell p {
-        font-size:12px;
-    }
-}
+  /* Larger CSS fallback before JS runs */
+  font-size: clamp(10px, calc(12cqw / var(--grid-size)), 22px);
+  line-height: 1.15;
+  color: #222222;
 
-/* Extra Small Devices, Phones */ 
-@media only screen and (max-width : 480px) {
-    .bingo-cell p {
-        font-size:11px;
-    }
-}
-
-/* Custom, iPhone Retina */ 
-@media only screen and (max-width : 320px) {
-    .bingo-cell p {
-        font-size:10px;
-    }
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 
-
-
-
-.bingo-text {
-    margin: 0px;
+.bingo-cell:hover {
+  background-color: #f4f6f8;
 }
 
-.bingo-cell-container:before {
-	content: "";
-	float: left;
-	padding-top: 100%; 	/* initial ratio of 1:1*/
-}
-
-.bingo-highlight {
-    background-color: green;
-}
-
-.bingo-highlight p {
-    color: white;
+.bingo-cell.bingo-highlight {
+  background-color: green;
+  color: #ffffff;
 }
 
 .bingo-popup-container {
-    width: "100%"
+  width: 100%;
 }
 
 .bingo-popup-container a {
-    text-decoration: underline;
+  text-decoration: underline;
 }
