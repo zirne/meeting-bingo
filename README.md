@@ -34,7 +34,7 @@ All arguments are positional and optional (defaults in parentheses):
 A worked example of a customized site (own points, disclaimer, win callback and menu) lives in [variations/regeringsbildningsbingo.se](./variations/regeringsbildningsbingo.se).
 
 # Features
-Stores board data in local storage so it can be "accidental reloading"-proof. Multiple boards can be stored at once, keyed by the board seed, which is also mirrored in the page URL as `?board=<hex>` (so boards can be shared/reloaded by link). Win requires a full row or column; diagonals don't count.
+Stores board data in local storage (keys namespaced as `meeting-bingo:<seed>`) so it can be "accidental reloading"-proof. Multiple boards can be stored at once, keyed by the board seed, which is also mirrored in the page URL as `?board=<hex>` (so boards can be shared/reloaded by link). Win requires a full row or column; diagonals don't count.
 
 Completely rewritten to support integration in third-party sites if desired.
 

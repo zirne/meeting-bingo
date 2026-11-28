@@ -66,6 +66,8 @@ class BingoApp {
         $('<p>').text("Det är inte bara drygt, det är också förbannat opedagogiskt.")
     ]
     DISCLAIMER_FORCE_READ = true
+    STORAGE_PREFIX = 'meeting-bingo'
+    BOARD_VERSION = 1
     
     constructor(input_points=null, parent_element=null, layout=null, debug=null, seed=null, win_callback=null, disclaimer_content=null, force_disclaimer=null) {
         this.debug_enabled = debug || false
@@ -115,11 +117,20 @@ class BingoApp {
     }
 
     #view_disclaimer_if_necessary() {
-        let state = window.localStorage.getItem('disclaimer')
+        let state = window.localStorage.getItem(this.STORAGE_PREFIX + ':disclaimer')
+        if (state === null) {
+            const legacy_state = window.localStorage.getItem('disclaimer')
+            if (legacy_state !== null) {
+                this.debug('Migrating legacy disclaimer flag')
+                window.localStorage.setItem(this.STORAGE_PREFIX + ':disclaimer', legacy_state)
+                window.localStorage.removeItem('disclaimer')
+                state = legacy_state
+            }
+        }
         if (!state && this.force_disclaimer){
             this.log('Disclaimer not read and force enabled, displaying it now')
             this.disclaimer()
-            window.localStorage.setItem('disclaimer', true)
+            window.localStorage.setItem(this.STORAGE_PREFIX + ':disclaimer', true)
         }
     }
 
@@ -188,10 +199,37 @@ class BingoApp {
         return this.check_rows(columns)
     }
 
+    board_storage_key() {
+        return this.STORAGE_PREFIX + ':' + this.seed
+    }
+
     get_local_board() {
         this.debug('Getting state from local storage')
+        const key = this.board_storage_key()
+        let raw = window.localStorage.getItem(key)
+        const legacy = raw === null
+        if (legacy) {
+            raw = window.localStorage.getItem(this.seed)  // Pre-namespacing key, supports older versions
+        }
+        if (raw === null) {
+            return null
+        }
         try {
-            return JSON.parse(window.localStorage.getItem(this.seed))
+            const data = JSON.parse(raw)
+            if (!data || !Array.isArray(data.board) || !Number.isInteger(data.layout)) {
+                this.log('Stored board data was malformed, generating a new board')
+                return null
+            }
+            if (data.version !== this.BOARD_VERSION) {
+                this.debug('Stored board data version mismatch, migrating to version ' + this.BOARD_VERSION)
+                data.version = this.BOARD_VERSION
+            }
+            if (legacy) {
+                this.debug('Migrating board from legacy un-prefixed storage key')
+                window.localStorage.setItem(key, JSON.stringify(data))
+                window.localStorage.removeItem(this.seed)
+            }
+            return data
         } catch (e) {
             this.log('Stored board data was unreadable, generating a new board')
             return null
@@ -200,7 +238,7 @@ class BingoApp {
 
     set_local_board() {
         this.debug('Pushing state to local storage')
-        window.localStorage.setItem(this.seed, JSON.stringify(this.board))
+        window.localStorage.setItem(this.board_storage_key(), JSON.stringify(this.board))
     }
 
     render() {
@@ -323,6 +361,7 @@ class BingoApp {
             });
         }
         let data = {
+            'version': this.BOARD_VERSION,
             'board_id': this.seed,
             'layout': this.layout,
             'board': board_data,

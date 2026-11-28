@@ -54,7 +54,9 @@ attr or the browser blocks it:
     ./tools/checksummer <full-url>
 
 ## State / persistence
-Board lives in localStorage keyed by a hex `seed`, mirrored to URL ?board=<hex>.
+Board lives in localStorage under `meeting-bingo:<seed>` (saved board data is
+versioned via `BOARD_VERSION`; legacy un-prefixed `<seed>`/`disclaimer` keys are
+migrated on load), mirrored to URL ?board=<hex>.
 "Generate new board" strips the query via location.replace(pathname). Reset = drop
 the query param (or clear localStorage).
 
