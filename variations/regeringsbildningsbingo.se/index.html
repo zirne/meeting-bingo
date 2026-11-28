@@ -104,7 +104,6 @@
             'Ida Gabrielsson berättar att Vänsterpartiet vill ha ministerposter',
         ]
         $(document).ready(function () {
-            menu = new Menu()
             app = new BingoApp(
                 points,
                 null,
@@ -119,6 +118,7 @@
                 ],
                 true
             );
+            menu = new Menu(app);
         })
     </script>
 </html>
