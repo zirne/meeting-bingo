@@ -207,6 +207,15 @@ async function run_all() {
        `a3: ${window.localStorage.getItem('meeting-bingo:a3') === null ? 'removed' : 'survived'}`);
     clear_test_boards();
 
+    // 13: an explicit force_disclaimer:false must win over the class default
+    // (the old || turned an explicit false into true, killing the hook).
+    strip_board_param();
+    window.localStorage.removeItem(disclaimer_flag_key);
+    const app13 = construct('13a', null, '#bingo-container', 5, false, 'c1', null, null, false);
+    ok('13. force_disclaimer:false builds a playable board without any disclaimer dialog',
+       app13.force_disclaimer === false && !$('#dialog').is(':visible') && cell_count() === 25,
+       `force_disclaimer: ${app13.force_disclaimer}, dialog visible: ${$('#dialog').is(':visible')}, cells: ${cell_count()}`);
+
     // tidy: leave no harness state behind
     remove_confetti();
     for (let i = 0; i < 5; i++) {  // untoggle the test win so stored boards match a clean state

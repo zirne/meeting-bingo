@@ -95,7 +95,8 @@ class BingoApp {
         this.parent_element = parent_element || '#bingo-container';
         this.layout = (Number.isInteger(layout) && layout >= this.LAYOUT_MIN && layout <= this.LAYOUT_MAX) ? layout : this.LAYOUT_DEFAULT;
 
-        this.force_disclaimer = force_disclaimer || this.DISCLAIMER_FORCE_READ
+        // ?? not ||: an explicit false must be able to turn the disclaimer off.
+        this.force_disclaimer = force_disclaimer ?? this.DISCLAIMER_FORCE_READ
         this.disclaimer_content = disclaimer_content || this.DISCLAIMER_CONTENT_ELEMENTS_DEFAULT  // Can be a list, string or something else that can be interpreted as DOM/jQuery elements :)
         this.reap_after_days = (Number.isInteger(reap_after_days) && reap_after_days >= 0) ? reap_after_days : this.REAP_AFTER_DAYS_DEFAULT
         

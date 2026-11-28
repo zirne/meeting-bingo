@@ -13,20 +13,12 @@ still the only reference.
 ## Crash and broken-hook class
 
 ### `force_disclaimer` cannot be turned off - src/app.js:86
-`this.force_disclaimer = force_disclaimer || this.DISCLAIMER_FORCE_READ` turns
-any falsy argument (including an explicit `false`) into `true`. The documented
-integration hook is therefore dead: no host can opt out of the disclaimer.
-
-Design question: is "the disclaimer is unavoidable" the intent, or should hosts
-be able to disable it? (Related to the "forced disclaimer is once per browser,
-shared across all boards" entry in AGENTS.md, which is about *frequency*, not
-about whether it can be disabled at all.)
-
-Options: `force_disclaimer ?? this.DISCLAIMER_FORCE_READ` (or an explicit
-`typeof force_disclaimer === 'boolean'` check).
-- Pros: hook works as documented, one-line change, no storage/board migration.
-- Cons: gives hosts a way to strip the humour framing, which may itself be the
-  point of the forced disclaimer.
+**RESOLVED:** now `this.force_disclaimer = force_disclaimer ?? this.DISCLAIMER_FORCE_READ`,
+so an explicit `false` disables the forced disclaimer and only a missing
+argument takes the default. The documented integration hook works as written
+(harness check 13 covers it). Answered design question: hosts may opt out of
+the framing; the "once per browser" frequency (AGENTS.md) is a separate axis
+and unchanged.
 
 ### Stored board validation is too shallow vs how the layout is trusted - src/app.js:224, 112
 **RESOLVED (ADR-0022):** `#is_valid_board_data()` now requires an in-range
