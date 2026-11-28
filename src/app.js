@@ -60,16 +60,16 @@ class BingoApp {
     LAYOUT_DEFAULT = 5;
     LAYOUT_MIN = 4;
     LAYOUT_MAX = 7;
-    REAP_AFTER_DAYS_DEFAULT = 30
-    MILLISECONDS_PER_DAY = 86400000
+    REAP_AFTER_DAYS_DEFAULT = 30;
+    MILLISECONDS_PER_DAY = 86400000;
     DISCLAIMER_CONTENT_ELEMENTS_DEFAULT = [
         $('<p>').text("Det här är HUMOR."),
         $('<p>').text("Listan kan med fördel användas av folk som varit på för många årsmöten och är lite trötta på saker som inte fungerar."),
         $('<p>').text("Ett sätt att avreagera sig utan att alla andra får lida för det helt enkelt."),
         $('<p>').text("Användningsområden som ej rekommenderas är att bocka av så mycket som möjligt och sedan använda den för att kritisera mötet."),
         $('<p>').text("Det är inte bara drygt, det är också förbannat opedagogiskt.")
-    ]
-    DISCLAIMER_FORCE_READ = true
+    ];
+    DISCLAIMER_FORCE_READ = true;
     STORAGE_PREFIX = 'meeting-bingo'
     WIN_DELAY_MS = 500
     FIT_TEXT_MAX_FONT_SIZE = 22

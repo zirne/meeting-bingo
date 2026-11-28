@@ -209,7 +209,6 @@ self-contained but invites divergence.
   class fields, so a 56-entry array plus five jQuery elements are rebuilt per
   instance (harmless with the singleton-per-page model, noting it only because
   it looks like a bug).
-- Missing semicolons after some class fields (src/app.js:61-71) - style only.
 
 ## Performance and text fitting
 
