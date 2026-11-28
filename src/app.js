@@ -374,7 +374,7 @@ class BingoApp {
         const query = val ? `?board=${encodeURIComponent(val)}` : '';
         const newUrl = window.location.pathname + query + window.location.hash;
 
-        if (window.location.href.endsWith(newUrl)) return;
+        if (window.location.pathname + window.location.search + window.location.hash === newUrl) return;
 
         window.history.pushState({ board: val }, '', newUrl);
     }
