@@ -42,6 +42,7 @@ the same arguments.
 | 0018 | Tooling is zero-dependency scripts under tools/ | Accepted |
 | 0019 | App degrades to non-persistent mode when localStorage is blocked | Accepted |
 | 0020 | Stored board data is strictly validated; invalid boards regenerate | Accepted |
+| 0021 | Point list must be able to fill the board; oversized layouts shrink | Accepted |
 
 ## Template
 
@@ -633,3 +634,35 @@ passes, so no migration is needed.
 
 Evidence: AGENTS.md "State / persistence"; ADR-0009, ADR-0015;
 src/app.js #is_valid_board_data().
+
+## ADR-0021: Point list must be able to fill the board; oversized layouts shrink
+
+Date: 2026-11-28   Status: Accepted
+
+Context: `generate_board()` sliced `points.slice(0, layout * layout)` with no
+guard, so a custom point list shorter than the board made `render()` throw on
+`undefined.text`, and the resulting ragged array made `check_rows()` report a
+win from a single checked cell. The builtin list (56) hides this; only
+integrators hit it.
+
+Decision: generation-time guards only (saved boards untouched, ADR-0009/0020):
+fewer points than `LAYOUT_MIN * LAYOUT_MIN` renders a Swedish error notice
+instead of a board; otherwise the layout is silently shrunk to
+`floor(sqrt(points.length))` with a log line.
+
+Alternatives:
+- Refuse any layout the list cannot fill, show a notice. Pros: no surprise
+  board size. Cons: a 37-point list could serve a fine 6x6-adjacent 5x5... it
+  works, but hosts asking for 7 on a 49-point list get an error over something
+  shrink fixes silently (ISSUES option A).
+- Only fix `check_rows()` to require full chunks. Pros: one-line. Cons: treats
+  the symptom; the board still renders blanks/crashes (ISSUES option B).
+
+Consequences: integrators' `layout` is a request, an upper bound - the board
+can come back smaller when the list is short, and a seed's board depends on
+the generating list's length (it always did, ADR-0013). Any custom list needs
+>= 16 prompts or the user sees a notice, which is the clearer failure. The
+ragged-board false-win class is sealed (together with ADR-0020).
+
+Evidence: AGENTS.md "Board = layout*layout cells"; ADR-0015, ADR-0020;
+src/app.js constructor generation guards.

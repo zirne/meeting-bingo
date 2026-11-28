@@ -113,6 +113,20 @@ class BingoApp {
 
         // Generate board layout if not already created by loading
         if (this.board === null){
+            // With too few points to build even the smallest board, show an error instead of a board
+            if (this.points.length < this.LAYOUT_MIN * this.LAYOUT_MIN) {
+                const msg = 'Det går inte att bygga brickan: för få punkter (' + this.points.length + ' st, minst ' + (this.LAYOUT_MIN * this.LAYOUT_MIN) + ' krävs).'
+                this.log(msg)
+                this.#render_notice(msg, 'bingo-notice-error')
+                this.#view_disclaimer_if_necessary()
+                return
+            }
+            // Fit oversized layouts to what the point list can actually fill
+            const largest_fitting = Math.floor(Math.sqrt(this.points.length))
+            if (this.layout > largest_fitting) {
+                this.log('Point list too short for layout ' + this.layout + ', shrinking to ' + largest_fitting)
+                this.layout = largest_fitting
+            }
             this.board = this.generate_board()
         }
 

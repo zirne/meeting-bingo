@@ -50,7 +50,12 @@ Options:
   user's board shape).
 
 ### Point list shorter than the board: TypeError, and false wins - src/app.js:377, 282, 187
-`generate_board()` slices `points.slice(0, this.layout * this.layout)` with no
+**RESOLVED (ADR-0021):** generation-time guards - too few points for the
+smallest board shows an error notice instead of a board; oversized layouts
+shrink to `floor(sqrt(points.length))`. Combined with ADR-0020, ragged boards
+can no longer reach render or the win check.
+
+Original finding: `generate_board()` sliced `points.slice(0, this.layout * this.layout)` with no
 guard. With fewer points than cells, `render()` reads `square.text` of
 `undefined` and throws. Related: `check_rows()` (src/app.js:187-193) strides by
 `this.board.layout` over whatever array it gets, so a ragged board yields short

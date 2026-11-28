@@ -109,7 +109,8 @@ the query param (or clear localStorage).
 - No magic numbers - extract named constants (BingoApp class fields when the
   core uses them, e.g. MILLISECONDS_PER_DAY, REAP_AFTER_DAYS_DEFAULT).
 - Keep all user-facing strings/dialogs in Swedish.
-- Board = layout*layout cells; layout clamped 4-7 (default 5). Win = full row OR
+- Board = layout*layout cells; layout clamped 4-7 (default 5), and a generated
+  layout shrinks to what the point list can fill (ADR-0021). Win = full row OR
   column only, no diagonals (check_rows()/check_cols()).
 - Git: default branch master; NEVER commit directly to master/main - ask the
   user to create a branch first. Active work lives on a version branch (e.g.
