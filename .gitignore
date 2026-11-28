@@ -1,0 +1,3 @@
+# Local copies of src/ files needed to open variations/<site>/index.html; never stored here
+variations/*/app.js
+variations/*/style.css
