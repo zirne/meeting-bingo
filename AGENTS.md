@@ -80,7 +80,9 @@ the query param (or clear localStorage).
 - Keep all user-facing strings/dialogs in Swedish.
 - Board = layout*layout cells; layout clamped 4-7 (default 5). Win = full row OR
   column only, no diagonals (check_rows()/check_cols()).
-- Git: default branch master; active work on branch 3.0.0; history uses PRs.
+- Git: default branch master; NEVER commit directly to master/main - ask the
+  user to create a branch first. Active work lives on a version branch (e.g.
+  3.0.1) or a feature branch; history uses PRs.
 - Git: split work into small commits, one change each; readable history beats
   big omnibus commits.
 - Git: leave branches completely alone unless explicitly asked - never create,
