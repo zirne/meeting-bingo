@@ -110,7 +110,9 @@ invalid data regenerates; legacy un-prefixed `<seed>`/`disclaimer` keys are
 migrated), mirrored to URL ?board=<hex>.
 Boards carry a `last_modified` timestamp (stamped on every save); on startup
 BingoApp reaps all `meeting-bingo:<seed>` keys older than reap_after_days
-(default 30; boards with missing/unparseable timestamps are reaped too).
+(default 30). Valid boards without a timestamp are not reaped: they get stamped
+with the current time and age out in a later cycle (ADR-0024); corrupt/unparseable
+entries are removed outright.
 "Generate new board" strips the query via location.replace(pathname). Reset = drop
 the query param (or clear localStorage).
 

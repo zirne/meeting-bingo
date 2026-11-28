@@ -314,17 +314,29 @@ class BingoApp {
         const keys = Object.keys(window.localStorage).filter(
             (key) => key.startsWith(this.STORAGE_PREFIX + ':') && key !== this.STORAGE_PREFIX + ':disclaimer')
         let reaped = 0
+        let stamped = 0
         keys.forEach((key) => {
             let data = null
             try { data = JSON.parse(window.localStorage.getItem(key)) } catch (e) {}
-            // Unreadable, malformed or pre-timestamp boards go too, they predate the reaper
-            if (!data || !Number.isInteger(data.last_modified) || data.last_modified < cutoff) {
+            if (!data || !this.#is_valid_board_data(data)) {
+                // Unreadable/corrupt entries are removed outright, never repaired (ADR-0022)
+                window.localStorage.removeItem(key)
+                reaped++
+            } else if (!Number.isInteger(data.last_modified)) {
+                // Pre-reaper boards: valid but untimestamped - start the clock now instead of destroying them (ADR-0024)
+                data.last_modified = Date.now()
+                window.localStorage.setItem(key, JSON.stringify(data))
+                stamped++
+            } else if (data.last_modified < cutoff) {
                 window.localStorage.removeItem(key)
                 reaped++
             }
         })
         if (reaped > 0) {
             this.debug('Reaped ' + reaped + ' old boards')
+        }
+        if (stamped > 0) {
+            this.debug('Stamped ' + stamped + ' boards that had no timestamp')
         }
     }
 

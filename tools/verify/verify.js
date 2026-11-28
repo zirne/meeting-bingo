@@ -171,6 +171,42 @@ async function run_all() {
     info('10b. cost per cell toggle at 7x7 (ISSUES q4)',
          `${ms_per_click.toFixed(1)} ms/click on this machine; judge this against a low-end tablet`);
 
+    // 11: reaping stamps valid boards that lack last_modified instead of destroying them (ADR-0024)
+    strip_board_param();
+    clear_test_boards();
+    const untimestamped = {
+        board: Array.from({ length: 16 }, (_, i) => ({ text: 'p' + i, checked: false })),
+        layout: 4
+    };
+    window.localStorage.setItem('meeting-bingo:a1', JSON.stringify(untimestamped));
+    created_keys.add('a1');
+    const app11 = construct('11a', null, '#bingo-container', 5, false, 'a1');
+    const saved11 = JSON.parse(window.localStorage.getItem('meeting-bingo:a1') || 'null');
+    ok('11. untimestamped valid board is kept, stamped, and reloaded (not regenerated)',
+       app11.board.layout === 4 && cell_count() === 16 &&
+       saved11 && Number.isInteger(saved11.last_modified),
+       `layout: ${app11.board.layout}, cells: ${cell_count()}, last_modified: ${saved11 && saved11.last_modified}`);
+
+    // 12: stale and corrupt entries are still reaped outright (ADR-0023 / ADR-0022)
+    strip_board_param();
+    clear_test_boards();
+    const stale = {
+        board: Array.from({ length: 16 }, (_, i) => ({ text: 'p' + i, checked: false })),
+        layout: 4,
+        last_modified: Date.now() - 40 * 24 * 60 * 60 * 1000
+    };
+    window.localStorage.setItem('meeting-bingo:a2', JSON.stringify(stale));
+    created_keys.add('a2');
+    window.localStorage.setItem('meeting-bingo:a3', JSON.stringify({ board: [{ text: 'x', checked: false }], layout: 12 }));
+    created_keys.add('a3');
+    construct('12a', null, '#bingo-container', 5, false, 'b1');
+    ok('12. stale and corrupt boards are removed at startup',
+       window.localStorage.getItem('meeting-bingo:a2') === null &&
+       window.localStorage.getItem('meeting-bingo:a3') === null,
+       `a2: ${window.localStorage.getItem('meeting-bingo:a2') === null ? 'removed' : 'survived'}, ` +
+       `a3: ${window.localStorage.getItem('meeting-bingo:a3') === null ? 'removed' : 'survived'}`);
+    clear_test_boards();
+
     // tidy: leave no harness state behind
     remove_confetti();
     for (let i = 0; i < 5; i++) {  // untoggle the test win so stored boards match a clean state
