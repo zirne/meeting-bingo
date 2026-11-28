@@ -6,21 +6,21 @@
         <title>Avgå Alla! - Mötesbingo</title>
 	<!-- JS -->
 	<!-- jQuery -->
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"
-            integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+        <script src="https://code.jquery.com/jquery-4.1.0.min.js"
+            integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
 	<!-- Bootstrap-->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"
-            integrity="sha256-U5ZEeKfGNOja007MMD3YBI0A3OSZOQbeG6z2f2Y0hu8=" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.9/js/bootstrap.bundle.min.js"
+            integrity="sha256-StKtMKffH6CmFcTP6xrv++kgGajf8CYsmUZKy9Vtylw=" crossorigin="anonymous"></script>
 	<!-- jQuery UI -->
-        <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"
-            integrity="sha256-lSjKY0/srUM9BE3dPm+c4fBo1dky2v27Gdjm2uoZaL0=" crossorigin="anonymous"></script>
+        <script src="https://code.jquery.com/ui/1.14.1/jquery-ui.min.js"
+            integrity="sha256-AlTido85uXPlSyyaZNsjJXeCs07eSv3r43kyCVc8ChI=" crossorigin="anonymous"></script>
 	<!-- CSS -->
 	<!-- jQuery UI -->
-        <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.13.2/themes/black-tie/jquery-ui.css"
-            integrity="sha256-p2Gwh/G6XFK7Z9RdsECBkn02SXWU4x0zD1kux7K+F+g=" crossorigin="anonymous">
+        <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.14.1/themes/black-tie/jquery-ui.css"
+            integrity="sha256-QPnMQHCYQTtWvWu8opMcYy+vysCkur2/xWLQkoI5Uhg=" crossorigin="anonymous">
 	<!-- Bootstrap-->
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet"
-            integrity="sha256-916EbMg70RQy9LHiGkXzG8hSg9EdNy97GazNG/aiY1w=" crossorigin="anonymous">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.9/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha256-nKrJd6CvDCIpq9OX7uM0WJnEAg2ioaC3EcHMVD/jcZ0=" crossorigin="anonymous">
 	<!-- Roboto Font (No integrity check since content result will differ depending on browser) -->
 	<link
             href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&amp;family=Roboto:wght@400;500;700&amp;display=swap"
@@ -28,33 +28,30 @@
         <link rel="stylesheet" type="text/css" href="style.css">
     </head>
     <body>
-        <nav class="navbar navbar-default">
+        <nav class="navbar navbar-expand-md bg-light" data-bs-theme="light">
             <div class="container-fluid">
-                <div class="navbar-header">
-                    <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
-                        data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
-                        <span class="sr-only">Toggle navigation</span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                    </button>
-                    <a class="navbar-brand" href="#">Mötesbingo - när du känner att alla måste avgå</a>
-                </div>
+                <a class="navbar-brand" href="#">Mötesbingo - när du känner att alla måste avgå</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#bs-example-navbar-collapse-1" aria-controls="bs-example-navbar-collapse-1"
+                    aria-expanded="false">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="navbar-toggler-icon"></span>
+                </button>
                 <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-                    <ul class="nav navbar-nav">
-                        <li><a href="#" onclick="menu.about()">Om</a></li>
-                        <li><a href="#" onclick="menu.disclaimer()">Disclaimer</a></li>
-                        <li><a href="#" onclick="menu.license()">Licens</a></li>
-                        <li><a href="#" onclick="menu.cookies()">Kakor</a></li>
-                        <li><a href="#" onclick="menu.board_info()">Möjliga rutor</a></li>
-                        <li><a href="#" onclick="menu.generate_new_board()">Generera ny bricka</a></li>
+                    <ul class="navbar-nav">
+                        <li class="nav-item"><a class="nav-link" href="#" onclick="menu.about()">Om</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" onclick="menu.disclaimer()">Disclaimer</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" onclick="menu.license()">Licens</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" onclick="menu.cookies()">Kakor</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" onclick="menu.board_info()">Möjliga rutor</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" onclick="menu.generate_new_board()">Generera ny bricka</a></li>
                     </ul>
                 </div>
             </div>
         </nav>
         <div class="container" id="main-bingo-content">
             <div class="row">
-                <div id="bingo-container" class="col-xs-12 col-sm-10 col-sm-offset-1 col-md-8 col-md-offset-2 col-lg-8 col-lg-offset-2"></div>
+                <div id="bingo-container" class="col-12 col-sm-10 offset-sm-1 col-md-8 offset-md-2 col-lg-8 offset-lg-2"></div>
             </div>
         </div>
     </body>

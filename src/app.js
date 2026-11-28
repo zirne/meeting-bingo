@@ -71,7 +71,7 @@ class BingoApp {
     constructor(input_points=null, parent_element=null, layout=null, debug=null, seed=null, win_callback=null, disclaimer_content=null, force_disclaimer=null) {
         this.debug_enabled = debug || false
         this.app_name = 'BingoApp';
-        this.app_version = '3.0.0';
+        this.app_version = '3.1.0';
         this.log('Application initiated')
         this.debug('Debug mode activated')
 
@@ -434,7 +434,7 @@ class BingoApp {
         const content = $('<div>').append(
             $('<p>').text('Den här applikationen sätter inga kakor i din webbläsare!'),
             $('<p>').append($('<span>').html('Däremot sparas data om dina brickor samt huruvida vi visat dig disclaimern eller inte i din webbläsares <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" target="_blank">localstorage</a>.')),
-            $('<p>').append($('<span>').text('Om du av någon anledning skulle vara principiellt emot detta så kan du klicka '), clear_link, $('<span>').text(' och stänga webbläsarfliken så kommer all data från den här applikationen att raderas.'))),
+            $('<p>').append($('<span>').text('Om du av någon anledning skulle vara principiellt emot detta så kan du klicka '), clear_link, $('<span>').text(' och stänga webbläsarfliken så kommer all data från den här applikationen att raderas.')),
             $('<p>').text('Observera att om du tar bort den sparade datan så kommer Disclaimern att visas nästa gång du besöker sidan, och din progress för eventuella brickor kommer vara raderad.')
         )
         this.dialogue_helper('Kakor', content)
