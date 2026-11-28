@@ -61,6 +61,8 @@ variations/ demonstrates. Keep app.js/style.css reusable/embeddable rather than
 forking them per site.
 
 ## CDN deps use SRI integrity hashes
+All CDN deps are pinned to explicit versions (never reference unversioned
+upstream URLs, they can drift out from under the hash).
 If you change a CDN tag (or version) in any index.html, regenerate its integrity
 attr or the browser blocks it:
 
