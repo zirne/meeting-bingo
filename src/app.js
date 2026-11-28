@@ -608,9 +608,15 @@ class BingoApp {
 
         const stale_dialog = $("#dialog")
         if (stale_dialog.length) {
+            // jQuery UI 1.14 hoists the widget wrapper to body, but #dialog itself is
+            // still globally reachable, so this teardown + the overlay sweep below keep
+            // the one-dialog-per-page guarantee under hoisting (ADR-0028).
+            try { stale_dialog.dialog("close") } catch (e) { this.debug('Dialog was already closed') }
             try { stale_dialog.dialog("destroy") } catch (e) { this.debug('No dialog instance to destroy') }
             stale_dialog.remove()
         }
+        // Orphaned modal overlays from a hoisted dialog would block the whole page
+        $('.ui-widget-overlay').remove();
 
         const diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
         $(this.parent_element).append(diag);
@@ -624,6 +630,7 @@ class BingoApp {
                     $(this).dialog("close");
                     $(this).dialog("destroy");
                     $(this).remove();
+                    $('.ui-widget-overlay').remove();
                 }
             },
         });

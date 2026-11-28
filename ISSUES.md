@@ -86,22 +86,13 @@ Deliberately unconfigurable - integrators wanting their own celebration supply
 a `win_callback`.
 
 ### Dialog wrappers are hoisted to body by jQuery UI 1.14 (confirmed 2026-11-28 by tools/verify harness)
-`dialogue_helper()` appends `#dialog` to `parent_element` (ADR-0006), but
-`diag.dialog()` re-parents the widget wrapper *and content* to `document.body`
-as of the pinned jQuery UI 1.14.1 (harness: 0 `.ui-dialog` inside the
-container, 1 in body). So the containment promise only holds at insertion
-time: on host pages that clip/transform their container, dialog *painting*
-escapes it (our own pages looked fine because jQuery UI centers on the window
-anyway). `$("#dialog")` teardown still works (global lookup), and hoisted
-dialogs/overlays simply live on `body` across app re-renders - `root.empty()`
-no longer touches them (probe: modal + overlay survive a full `render()`).
-Design question: accept body-level rendering (amend ADR-0006's claim to "we
-insert inside parent_element; the library paints at body level"), or fight
-the library.
-- Accept: pros - one doc change plus a small teardown line, matches the
-  library's actual model; cons - the guest model was softer than advertised.
-- Fight: pros - keeps ADR-0006 literally; cons - CSS/containment hacks against
-  a library that does not want to be contained.
+**RESOLVED (ADR-0028, accepted option):** body-level painting is the library's
+model; ADR-0006 is read as an insertion guarantee. The core's load-bearing
+teardown (`#dialog` destroy/remove + `.ui-widget-overlay` sweep in
+`dialogue_helper()`) keeps the one-dialog-per-page promise under hoisting and
+prevents orphan overlays from blocking the page. Harness 5d verifies it. The
+"fight the library" option was rejected; a jQuery UI replacement stays a
+ROADMAP-level option, not adopted.
 
 ### "Delete my data" link does not delete - src/app.js:456-461
 **RESOLVED (by intent, ADR-0025):** the Kakor clear-link is an informational

@@ -126,7 +126,7 @@ async function run_all() {
 
     // 5: load path (storage -> board -> checked cells)
     strip_board_param();
-    construct('5', null, '#bingo-container', 5, true, TEST_SEED);
+    const app5 = construct('5', null, '#bingo-container', 5, true, TEST_SEED);
     ok('5. fresh app restores saved board with 5 checked cells',
        $('#bingo-container .bingo-cell.bingo-highlight').length === 5,
        `highlighted: ${$('#bingo-container .bingo-cell.bingo-highlight').length}`);
@@ -143,7 +143,14 @@ async function run_all() {
        saved5 && saved5.won === false && document.getElementById('rain') === null,
        `won: ${saved5 && saved5.won}, rain: ${document.getElementById('rain') !== null}`);
     $('#bingo-container .bingo-cell').eq(0).trigger('click');  // back to a winning board for later checks
-    await wait(900);
+    await wait(900);  // the replay's dialog is now open
+    // 5d: one-dialog guarantee under jQuery UI hoisting (ADR-0028): replacing an
+    // open dialog must leave exactly one hoisted dialog and one modal overlay.
+    app5.dialogue_helper('Harness', $('<div>').text('replacement dialog'));
+    await wait(400);
+    ok('5d. replacing an open dialog leaves exactly one hoisted dialog and one overlay',
+       $('.ui-dialog').length === 1 && $('.ui-widget-overlay').length === 1 && $('#dialog').length === 1,
+       `dialogs: ${$('.ui-dialog').length}, overlays: ${$('.ui-widget-overlay').length}, #dialog: ${$('#dialog').length}`);
     dismiss_dialog();
 
     // 6: strict validation (ADR-0022)

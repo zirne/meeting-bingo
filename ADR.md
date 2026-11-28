@@ -45,6 +45,7 @@ change can disagree with a *record* instead of rediscovering the argument.
 | 0006 | Architecture | Dialogs open inside the app's own parent_element | Draft |
 | 0007 | Integration | variations/ is the integration example, core copies gitignored | Draft |
 | 0008 | Integration | CDN dependencies are version-pinned with SRI hashes | Draft |
+| 0028 | Integration | jQuery UI 1.14 hoists dialogs to body; accepted | Proposed |
 | 0009 | Tooling | Tooling is zero-dependency scripts under tools/ | Draft |
 | 0010 | API | Customization through positional constructor arguments | Withdrawn |
 | 0011 | Behaviour | Deterministic seeded shuffle makes a seed mean a board | Draft |
@@ -286,10 +287,11 @@ Alternatives:
 
 Consequences: dialogs inherit host container constraints, so a host with
 `overflow: hidden` or transform/filter ancestors can clip or re-root them -
-that is the Draft price. Note the win confetti canvas currently appends to
-`document.body` (src/app.js:154-161), which is inconsistent with this record and
-is tracked as an open question in ISSUES.md; jQuery UI 1.14 additionally
-hoists `.ui-dialog` to `document.body`, also tracked there.
+that is the Draft price. Since jQuery UI 1.14 hoists `.ui-dialog` to
+`document.body` at paint time, this guarantee is about *insertion* into
+parent_element, not paint containment; the hoisting was accepted as the
+library's model in ADR-0028. The win confetti canvas deliberately lives on
+`document.body` behind the board per ADR-0027.
 
 Evidence: AGENTS.md "Dialogs open inside the app's own parent_element container";
 src/app.js:490-491.
@@ -351,6 +353,45 @@ possible.
 Evidence: AGENTS.md "CDN deps use SRI integrity hashes"; src/index.html:9-27,
 src/index.html:59-60, variations/regeringsbildningsbingo.se/index.html:9-27,
 tools/checksummer, tools/check-sri.
+
+## ADR-0028: jQuery UI hoists dialogs to body at paint time; accepted as library model
+
+Date: 2026-11-28   Status: Proposed   Category: Integration
+
+Context: `dialogue_helper()` inserts `#dialog` into the app's `parent_element`
+(ADR-0006), but jQuery UI 1.14.1 re-parents the widget wrapper - and with it
+the painting - to `document.body` (confirmed by the tools/verify harness: no
+`.ui-dialog` inside the container, one in body). The containment promise only
+holds at insertion time, and `root.empty()` in `render()` can no longer reach
+an open dialog (ISSUES.md).
+
+Decision: accept body-level painting as the library's model. ADR-0006's guarantee
+is read as *insertion* into `parent_element`, not paint containment; the core
+instead guarantees what the singleton model needs: exactly one `#dialog` at a
+time, teardown reachable globally via `$("#dialog")`, and a
+`.ui-widget-overlay` sweep on dialog replacement/close so hoisted orphans can
+never leave a page-blocking overlay behind.
+
+Alternatives:
+- Fight the library with `appendTo`/containment CSS hacks to keep ADR-0006
+  literally. Cons: jQuery UI re-hoists on its own terms; hacks couple us to
+  internal widget behavior and break on upgrades - the very drift pattern ADR
+  records exist to avoid.
+- Replace jQuery UI with a hand-rolled or different dialog. Cons: larger
+  dependency rework (already on the ROADMAP as an option to weigh, not decided).
+
+Consequences: on third-party hosts that clip/transform their container, a
+dialog escapes the container visually (centered on the window) - an accepted
+limit alongside ADR-0027's confetti layering note. Teardown lines in
+`dialogue_helper()` are load-bearing and must keep the overlay sweep. Dialog
+positioning cannot rely on styles scoped to `parent_element`.
+
+Evidence: harness check (`.ui-dialog` in body) and 5d (one dialog + one overlay
+after replacement); src/app.js `dialogue_helper()`.
+
+Related: ADR-0006 (part: paint level - its insertion guarantee stands);
+ADR-0005 (one dialog per page); ADR-0027 (body-level confetti, same layering
+reality).
 
 ## ADR-0009: Tooling is zero-dependency scripts under tools/
 

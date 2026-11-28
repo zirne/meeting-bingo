@@ -46,7 +46,9 @@ each are recorded in ADR.md.
   and the single-dialog teardown are intentional; do not design for multiple
   embedded instances.
 - Dialogs open inside the app's own parent_element container, never a hardcoded
-  global one.
+  global one. (Insertion, not paint: jQuery UI 1.14 hoists the dialog widget to
+  body - accepted, ADR-0028. Keep the #dialog teardown + .ui-widget-overlay
+  sweep in dialogue_helper, they are what the singleton model leans on.)
 - Win confetti is a page-wide celebration BEHIND the board (canvas z-index 0 vs
   .bingo-embed-wrapper z-index 1 - they layer together), torn down when the
   winning state ends. No confetti config knobs on purpose: custom celebration =
