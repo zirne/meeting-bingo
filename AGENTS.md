@@ -30,6 +30,11 @@ accident.
   global one.
 - Interaction is pointer-only (click/tap, PC+tablet+phone). Cells are plain divs;
   no <button>/keyboard model is required.
+- Saved boards store the full literal prompt text on purpose. Changing
+  input_points or POINT_LIST_DEFAULT must NOT alter already-generated boards;
+  do not "optimize" storage to point indices.
+- A saved board's layout wins over the constructor arg; layout only shapes a
+  newly generated board.
 
 ## Layout
 - src/app.js  -> BingoApp core: gen, persistence, render, win, dialogs.
