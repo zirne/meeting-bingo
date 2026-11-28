@@ -265,6 +265,20 @@ async function run_all() {
        dialog_open && flag_shown === null && window.localStorage.getItem(disclaimer_flag_key) !== null,
        `flag while shown: ${flag_shown}, flag after dismiss: ${window.localStorage.getItem(disclaimer_flag_key)}`);
 
+    // 15: uppercase ?board= links load the intended board instead of a new one (ADR-0031)
+    strip_board_param();
+    clear_test_boards();
+    window.history.replaceState(null, '', window.location.pathname + '?board=AB12');
+    const app15 = construct('15a', null, '#bingo-container', 4);
+    created_keys.add('ab12');
+    $('#bingo-container .bingo-cell').eq(0).trigger('click');  // first save; new boards persist on toggle
+    ok('15. uppercase ?board=AB12 normalizes to ab12, loads its board, rewrites the URL lowercase',
+       app15.seed === 'ab12' && cell_count() === 16 &&
+       new URLSearchParams(window.location.search).get('board') === 'ab12' &&
+       window.localStorage.getItem('meeting-bingo:ab12') !== null,
+       `seed: ${app15.seed}, cells: ${cell_count()}, url board: ${new URLSearchParams(window.location.search).get('board')}`);
+    $('#bingo-container .bingo-cell').eq(0).trigger('click');
+
     // tidy: leave no harness state behind
     remove_confetti();
     for (let i = 0; i < 5; i++) {  // untoggle the test win so stored boards match a clean state

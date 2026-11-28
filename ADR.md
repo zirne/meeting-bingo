@@ -54,6 +54,7 @@ change can disagree with a *record* instead of rediscovering the argument.
 | 0014 | Behaviour | Pointer-only interaction with plain divs | Draft |
 | 0015 | Behaviour | User-facing strings are Swedish | Draft |
 | 0027 | Behaviour | Win confetti: page-wide layer behind the board, no config | Proposed |
+| 0031 | Behaviour | Seeds lowercased at the boundary; non-empty hex regex | Proposed |
 | 0016 | Persistence | Forced disclaimer once per browser, shared across boards | Draft |
 | 0017 | Persistence | Saved boards store literal prompt text | Draft |
 | 0018 | Persistence | A saved board's layout wins over the constructor argument | Draft |
@@ -1035,3 +1036,34 @@ Evidence: src/app.js `#view_disclaimer_if_necessary()`, `disclaimer()`,
 
 Related: ADR-0016 (once per browser, shared; also flag reset), ADR-0006 and
 ADR-0028 (dialog machinery), ADR-0021 (no-storage path).
+
+## ADR-0031: Seeds are lowercased at the boundary; regex requires non-empty hex
+
+Date: 2026-11-28   Status: Proposed   Category: Behaviour
+
+Context: `?board=AB12` links failed `validate_seed()`, so a shared link
+silently produced a *new* board while rewriting the URL, and the `*` quantifier
+accepted the empty string rescued only by a separate check (ISSUES.md).
+
+Decision: normalize at the public boundary: the constructor lowercases whatever
+seed it picks up (URL, caller, generated) before validating, then validates
+with `/^[\da-f]+$/`; invalid seeds regenerate as before. Storage keys therefore
+always see lowercase seeds, and `set_seed_to_url()` rewrites uppercase links to
+their canonical lowercase form.
+
+Alternatives:
+- Accept uppercase in the regex instead of normalizing. Cons: `AB12` and `ab12`
+  become distinct storage keys for the same board - two histories for one seed.
+- Also fix leading-zero collisions (`0a` vs `a` mapping to one PRNG seed).
+  Cons: needs a seed->PRNG input change that breaks every existing board's
+  mapping; disproportionate for a hand-typed edge, so it is left as a known
+  quirk.
+
+Consequences: no migration - uppercase links used to regenerate anyway, so
+nothing uppercase ever reached storage. Generated seeds were already lowercase.
+Board identity is now canonical per seed value, not per link casing.
+
+Evidence: src/app.js constructor normalization, `validate_seed()`; harness
+check 15.
+
+Related: ADR-0011 (seeded shuffle), ADR-0019 (key + URL mirror).

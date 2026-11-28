@@ -103,6 +103,9 @@ class BingoApp {
         
         // Ensure reasonable seed by checking get parameters first, then if something is declared when constructing the app, and then generating a new seed as fallback
         this.seed = this.get_seed_from_url() || seed || this.generate_seed()
+        // Shared ?board= links are hand-copied and can arrive uppercase: lowercase
+        // at the boundary so a link's case never silently changes the board (ADR-0031)
+        this.seed = String(this.seed).toLowerCase()
         // Malformed seeds from URL or caller must not reach the storage keys
         if (this.validate_seed() !== true) {
             this.log('Invalid seed detected, generating board from new seed')
@@ -534,7 +537,8 @@ class BingoApp {
     }
 
     validate_seed() {
-        const re = new RegExp(/^[\da-f]*$/);
+        // + not *: emptiness is a shape failure here, not an accepted seed rescued downstream
+        const re = new RegExp(/^[\da-f]+$/);
         return (this.seed !== '' && this.seed !== undefined && this.seed !== null && re.test(this.seed));
     }
 

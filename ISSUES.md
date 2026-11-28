@@ -118,18 +118,11 @@ the page; cons: loses any "back to the previous board" workflow - which the
 single-seed-per-page model does not really support today anyway).
 
 ### Seed validation and URL sharing - src/app.js:410-413, 415-417
-- `validate_seed()` uses `/^[\da-f]*$/`, which rejects uppercase hex: a shared
-  `?board=AB12` link silently produces a brand new board (and rewrites the URL).
-- The `*` quantifier accepts the empty string, rescued only by the separate
-  `this.seed !== ''` check; `+` would express it directly.
-- `Math.random().toString(16).split(".")[1]` can be short, and leading zeros make
-  different seeds map to the same PRNG seed (`parseInt("0a", 16) ===
-  parseInt("a", 16)`), so distinct URLs can yield identical boards.
-
-Options: lowercase the seed on input and use `+`. Pros: fewer silent surprises,
-no storage migration needed. Cons: uppercase links shared before the fix were
-already regenerated - nothing to migrate, but the change is cosmetic enough that
-it can be mistaken for a no-op.
+**RESOLVED (ADR-0031):** the seed is lowercased at the constructor boundary and
+the regex uses `+`, so uppercase `?board=` links load the intended board (the
+URL is rewritten lowercase). Remaining known quirk, accepted in ADR-0031:
+leading-zero seeds still collapse to the same PRNG seed (`0a` == `a`), which
+would need a seed->PRNG change to fix.
 
 ### `won` flag bookkeeping - src/app.js:112-118, 142-148, 173-177
 **RESOLVED (ADR-0029):** `won` now mirrors the current winning state and is
