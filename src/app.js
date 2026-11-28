@@ -73,7 +73,7 @@ class BingoApp {
     constructor(input_points=null, parent_element=null, layout=null, debug=null, seed=null, win_callback=null, disclaimer_content=null, force_disclaimer=null, reap_after_days=null) {
         this.debug_enabled = debug || false
         this.app_name = 'BingoApp';
-        this.app_version = '3.1.0';
+        this.app_version = '3.2.0';
         this.log('Application initiated')
         this.debug('Debug mode activated')
 
