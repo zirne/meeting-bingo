@@ -35,6 +35,10 @@ accident.
   do not "optimize" storage to point indices.
 - A saved board's layout wins over the constructor arg; layout only shapes a
   newly generated board.
+- The ?board=<hex> URL mirroring is intentional (survives reloads, shareable
+  boards) and stays minimal: query only, never path or hash.
+- The forced disclaimer is once per browser (meeting-bingo:disclaimer), shared
+  across all boards - intended.
 
 ## Layout
 - src/app.js  -> BingoApp core: gen, persistence, render, win, dialogs.
