@@ -83,8 +83,8 @@ the query param (or clear localStorage).
 - Git: default branch master; active work on branch 3.0.0; history uses PRs.
 - Git: split work into small commits, one change each; readable history beats
   big omnibus commits.
-- Future work (not implemented): idle reaper for saved boards (~30 days since
-  last update). Needs created/updated timestamps in board data when built.
+- Future work (not implemented): see ROADMAP.md; keep it updated instead of
+  duplicating plans here.
 - Git identity: use the repo's existing git user (`git config user.name/email`);
   never set/assume another identity. A placeholder config misattributed a batch
   of commits in 3.0.0 and had to be rewritten + force-pushed.
