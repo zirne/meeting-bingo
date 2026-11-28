@@ -138,14 +138,10 @@ still-winning board re-celebrates (dialog + confetti) on reload and a board
 that stopped winning tears down and flips `won` to `false` in storage.
 
 ### Disclaimer flag is set on display, not on acknowledgement - src/app.js:135-139
-`DISCLAIMER_FORCE_READ = true` implies the user must acknowledge, but the flag is
-written immediately when the dialog is shown: reload without clicking OK and the
-disclaimer never returns.
-
-Design question: "force seen once" (current) or "force acknowledged"?
-- Acknowledge on OK: pros - matches the name, guarantees the user dismissed it;
-  cons - needs an OK-handler hook through `dialogue_helper`, and a user who
-  closes the tab mid-dialog sees it again every time.
+**RESOLVED (ADR-0030):** the flag is now written from a `close` callback
+(OK, X or teardown-replacement all acknowledge; being shown does not), so
+closing the tab mid-dialog resurfaces the disclaimer. Non-persistent mode
+reshows it every load as before.
 
 ## Conformity with AGENTS.md
 

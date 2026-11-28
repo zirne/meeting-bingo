@@ -169,8 +169,9 @@ class BingoApp {
         }
         if (!state && this.force_disclaimer){
             this.log('Disclaimer not read and force enabled, displaying it now')
-            this.disclaimer()
-            window.localStorage.setItem(this.STORAGE_PREFIX + ':disclaimer', true)
+            // Flag marks acknowledgement: it is written when the dialog is dismissed,
+            // not when shown, so closing the tab mid-dialog resurfaces it (ADR-0030).
+            this.disclaimer(() => window.localStorage.setItem(this.STORAGE_PREFIX + ':disclaimer', true))
         }
     }
 
@@ -561,9 +562,10 @@ class BingoApp {
         this.dialogue_helper('Grattis/Beklagar sorgen!', content)
     }
 
-    disclaimer() {
+    disclaimer(close_callback = null) {
         const content = $('<div>').append(this.disclaimer_content)
-        this.dialogue_helper('Disclaimer', content)
+        // close_callback acknowledges having read the disclaimer (ADR-0030)
+        this.dialogue_helper('Disclaimer', content, close_callback)
     }
 
     license() {
@@ -603,7 +605,7 @@ class BingoApp {
         this.dialogue_helper('Brickor', content)
     }
 
-    dialogue_helper(title, content) {
+    dialogue_helper(title, content, close_callback = null) {
         content.addClass("bingo-popup-container")
 
         const stale_dialog = $("#dialog")
@@ -625,6 +627,12 @@ class BingoApp {
             autoOpen: true, //Autoopen is OK since we're creating the element dynamically, and calling open manually can lead to element not initialized properly before call
             modal: true,
             width: "40%",
+            // Fires on any dismissal (OK, X, or teardown replacement)
+            close: function () {
+                if (typeof close_callback === 'function') {
+                    close_callback();
+                }
+            },
             buttons: {
                 OK: function () {
                     $(this).dialog("close");

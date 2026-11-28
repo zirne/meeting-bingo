@@ -65,6 +65,7 @@ change can disagree with a *record* instead of rediscovering the argument.
 | 0024 | Persistence | Timestamp-less stored boards get stamped, not reaped | Proposed |
 | 0025 | Persistence | Kakor clear-link is a convenience, not a safe reset | Proposed |
 | 0029 | Persistence | Stored `won` mirrors the current winning state | Proposed |
+| 0030 | Persistence | Disclaimer flag marks acknowledgement, not display | Proposed |
 
 ## Template
 
@@ -1002,3 +1003,35 @@ harness checks 5b/5c.
 
 Related: ADR-0012 (win definition), ADR-0027 (celebration lifecycle),
 ADR-0019 (board storage).
+
+## ADR-0030: Disclaimer flag marks acknowledgement, not display
+
+Date: 2026-11-28   Status: Proposed   Category: Persistence
+
+Context: `DISCLAIMER_FORCE_READ` implies the visitor must read/acknowledge the
+humour disclaimer once per browser, but the `meeting-bingo:disclaimer` flag was
+written the instant the dialog was *shown*: reload without clicking OK and the
+disclaimer was gone forever (ISSUES.md).
+
+Decision: the flag is written from a `close` callback passed through
+`dialogue_helper()` - OK, X, or teardown-replacement all count as
+acknowledgement; simply being shown does not. A visitor who closes the tab
+mid-dialog sees it on the next load. Non-persistent mode (ADR-0021) is
+unchanged: no storage, reshown every load while forced.
+
+Alternatives:
+- Keep flag-on-display ("force seen once"): pros - zero clicks needed; cons -
+  the value of `force_disclaimer` is mostly a joke-framing guarantee, and one
+  accidental reload erases it; the name promises acknowledgement.
+- Acknowledge only on the OK button (not X/teardown): pros - strictest; cons -
+  X-closing traps the visitor in a disclaimer loop, hostile for a humor app.
+
+Consequences: `disclaimer()` and `dialogue_helper()` gained an optional
+`close_callback` (third positional arg, default null) - part of the embedding
+surface now; Kakor's clear-link still resets the flag (ADR-0016 unchanged).
+
+Evidence: src/app.js `#view_disclaimer_if_necessary()`, `disclaimer()`,
+`dialogue_helper()`; harness check 14.
+
+Related: ADR-0016 (once per browser, shared; also flag reset), ADR-0006 and
+ADR-0028 (dialog machinery), ADR-0021 (no-storage path).

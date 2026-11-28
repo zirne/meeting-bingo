@@ -251,6 +251,20 @@ async function run_all() {
        app13.force_disclaimer === false && !$('#dialog').is(':visible') && cell_count() === 25,
        `force_disclaimer: ${app13.force_disclaimer}, dialog visible: ${$('#dialog').is(':visible')}, cells: ${cell_count()}`);
 
+    // 14: the disclaimer flag marks acknowledgement, not display (ADR-0030):
+    // a forced disclaimer with the flag cleared must not set it until dismissed.
+    strip_board_param();
+    clear_test_boards();
+    window.localStorage.removeItem(disclaimer_flag_key);
+    construct('14a', null, '#bingo-container', 5, false, 'd1');
+    await wait(300);
+    const flag_shown = window.localStorage.getItem(disclaimer_flag_key);
+    const dialog_open = $('#dialog').is(':visible');
+    dismiss_dialog();
+    ok('14. disclaimer flag unset while only shown, set once dismissed',
+       dialog_open && flag_shown === null && window.localStorage.getItem(disclaimer_flag_key) !== null,
+       `flag while shown: ${flag_shown}, flag after dismiss: ${window.localStorage.getItem(disclaimer_flag_key)}`);
+
     // tidy: leave no harness state behind
     remove_confetti();
     for (let i = 0; i < 5; i++) {  // untoggle the test win so stored boards match a clean state
