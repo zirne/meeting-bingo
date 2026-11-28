@@ -86,6 +86,8 @@ the query param (or clear localStorage).
   src/ source (refresh instead), and prefer fixing the tracked source over the
   ignored copies.
 - ES2022 (class fields, #private). Modern browsers only; no transpile.
+- No magic numbers - extract named constants (BingoApp class fields when the
+  core uses them, e.g. MILLISECONDS_PER_DAY, REAP_AFTER_DAYS_DEFAULT).
 - Keep all user-facing strings/dialogs in Swedish.
 - Board = layout*layout cells; layout clamped 4-7 (default 5). Win = full row OR
   column only, no diagonals (check_rows()/check_cols()).
