@@ -68,6 +68,11 @@ Options:
 
 ## Behaviour that needs an intent decision
 
+Deciding one of these means appending an `Accepted` record to ADR.md (with the
+alternatives weighed there) and updating the matching AGENTS.md design-intent
+bullet if the conclusion is a "do not break" one. Until then the question lives
+only here.
+
 ### Win celebration: placement, stacking, lifecycle - src/app.js:154-172
 The `#rain` canvas is appended to `document.body` (a global append, against the
 "dialogs and UI live inside `parent_element`, do not interfere with the host
