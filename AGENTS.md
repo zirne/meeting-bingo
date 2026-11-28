@@ -18,8 +18,18 @@ disclaimer content/force):
     BingoApp(input_points, parent_element, layout, debug, seed,
              win_callback, disclaimer_content, force_disclaimer)
 
-Do NOT mimic `key=value` args in variations/*/index.html (e.g.
-`parent_element=null, layout=5`) - not real JS, runs by sloppy-mode accident.
+Args are POSITIONAL. Never write `key=value` style args (variations/ used to do
+this and was fixed in 3.0.0) - it is not real JS, it only ran by sloppy-mode
+accident.
+
+## Design intent (do not "fix" these)
+- Exactly one BingoApp and one dialog per page (singleton). The fixed id="dialog"
+  and the single-dialog teardown are intentional; do not design for multiple
+  embedded instances.
+- Dialogs open inside the app's own parent_element container, never a hardcoded
+  global one.
+- Interaction is pointer-only (click/tap, PC+tablet+phone). Cells are plain divs;
+  no <button>/keyboard model is required.
 
 ## Layout
 - src/app.js  -> BingoApp core: gen, persistence, render, win, dialogs.
