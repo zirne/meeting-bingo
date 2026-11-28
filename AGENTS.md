@@ -78,6 +78,8 @@ each are recorded in ADR.md.
   wins; never port changes from the copies back by hand.
 - tools/check-sri -> re-downloads every pinned CDN url in any index.html and
   verifies its integrity hash (exit 1 on mismatch; run after CDN changes).
+- tools/bump-version -> sets app_version in src/app.js and warns when the
+  branch name disagrees with the version.
 - ADR.md -> architecture decision records: why a choice was made, what it bought
   and cost, which record supersedes it. AGENTS.md only carries the conclusions.
 

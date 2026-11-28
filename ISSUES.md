@@ -194,7 +194,8 @@ self-contained but invites divergence.
 
 ### Housekeeping
 - `app_version = '3.2.0'` (src/app.js:76) on the `3.2.1` branch: shown in the Om
-  dialog title and every console log line.
+  dialog title and every console log line. Use `tools/bump-version <X.Y.Z>` at
+  release time (it warns when branch and version disagree).
 - README.md:51 still says "Bootstrap 3" while both pages load Bootstrap 5.3.9.
   README is declared non-authoritative, and the "Bootstrap 3's font stack"
   comment in src/style.css:10 is intentional; only the README line is stale.
