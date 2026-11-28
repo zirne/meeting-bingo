@@ -64,7 +64,8 @@
     <script src="app.js"></script>
     <script src="menu.js"></script>
     <script>
-        points = [
+        let app, menu
+        const points = [
             'Ida Gabrielsson berättar att Vänsterpartiet kräver ministerposter',
             'LO-ordförande Johan Lindholm försöker distansiera sig från att han sitter i VU för S',
             'Annika Strandhäll ballar ur på X (uttalas kryss)',
@@ -104,7 +105,6 @@
             'Ida Gabrielsson berättar att Vänsterpartiet vill ha ministerposter',
         ]
         $(document).ready(function () {
-            menu = new Menu()
             app = new BingoApp(
                 points,
                 null,
@@ -119,6 +119,7 @@
                 ],
                 true
             );
+            menu = new Menu(app);
         })
     </script>
 </html>

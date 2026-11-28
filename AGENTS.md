@@ -11,7 +11,7 @@ Run by opening src/index.html in a modern browser. Verify manually (no test suit
 
 ## Source of truth = code, not README
 README is outdated. Real entrypoint is src/index.html -> `new BingoApp()` + `new
-Menu()`. BingoApp's constructor (src/app.js:70) is POSITIONAL and these args are
+Menu(app)`. BingoApp's constructor (src/app.js:70) is POSITIONAL and these args are
 the customization hooks (points, element, layout, debug, seed, win_callback,
 disclaimer content/force):
 
@@ -80,9 +80,13 @@ the query param (or clear localStorage).
 - Keep all user-facing strings/dialogs in Swedish.
 - Board = layout*layout cells; layout clamped 4-7 (default 5). Win = full row OR
   column only, no diagonals (check_rows()/check_cols()).
-- Git: default branch master; active work on branch 3.0.0; history uses PRs.
+- Git: default branch master; NEVER commit directly to master/main - ask the
+  user to create a branch first. Active work lives on a version branch (e.g.
+  3.0.1) or a feature branch; history uses PRs.
 - Git: split work into small commits, one change each; readable history beats
   big omnibus commits.
+- Git: leave branches completely alone unless explicitly asked - never create,
+  rename, delete or switch branches on your own initiative.
 - Future work (not implemented): see ROADMAP.md; keep it updated instead of
   duplicating plans here.
 - Git identity: use the repo's existing git user (`git config user.name/email`);

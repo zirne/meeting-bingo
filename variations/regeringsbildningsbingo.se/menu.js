@@ -1,26 +1,30 @@
 class Menu {
+    constructor(app) {
+        this.app = app
+    }
+
     about() {
         const content = $('<div>').append(
         $('<p>').text('Efter den 13 september förväntades kaos, och någonstans behöver man bara skratta åt eländet.'),
         $('<p>').text('För övrigt anser jag att Twitter (X) bör kallas för "Kryss".'),
         )
-        this.#dialogue('Om ' + app.app_name + ' ' + app.app_version, content)
+        this.#dialogue('Om ' + this.app.app_name + ' ' + this.app.app_version, content)
     }
 
     disclaimer(){
-        app.disclaimer()
+        this.app.disclaimer()
     }
 
     board_info() {
-        app.board_info()
+        this.app.board_info()
     }
 
     license() {
-        app.license()
+        this.app.license()
     }
 
     cookies() {
-        app.cookies()
+        this.app.cookies()
     }
 
     generate_new_board() {
@@ -45,7 +49,7 @@ class Menu {
         }
 
         const diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
-        $(app.parent_element).append(diag);
+        $(this.app.parent_element).append(diag);
 
         diag.dialog({
             autoOpen: true, //Autoopen is OK since we're creating the element dynamically, and calling open manually can lead to element not initialized properly before call
