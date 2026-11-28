@@ -77,21 +77,13 @@ bullet if the conclusion is a "do not break" one. Until then the question lives
 only here.
 
 ### Win celebration: placement, stacking, lifecycle - src/app.js:154-172
-The `#rain` canvas is appended to `document.body` (a global append, against the
-"dialogs and UI live inside `parent_element`, do not interfere with the host
-page" intent) and styled `z-index: -1`. Bootstrap 5 paints an opaque `body`
-background and the board cells are opaque white, so the confetti is plausibly
-painted *behind* the page and mostly invisible - see "Needs browser
-verification". It is also never stopped or removed: the canvas keeps animating
-after the win (and after unchecking the winning square), and reloads re-add it
-because `won` persists in storage.
-
-Design questions: should the celebration be scoped to `parent_element`, painted
-above the board, and torn down when the winning state ends (or on reset)?
-Options: canvas inside `wrapper` with a normal z-index and removal in
-`render()`/`evaluate_state()` (pros: contained, no runaway animation, plays well
-with third-party hosts; cons: confetti is visually smaller/behind cells, needs a
-browser check to look right).
+**RESOLVED (ADR-0027):** the celebration is intentionally page-wide and painted
+*behind* the board (the old `z-index: -1` pushed it under the opaque body
+instead, hence invisible). Fixed: canvas `z-index: 0; pointer-events: none`
+with `.bingo-embed-wrapper` lifted to `position: relative; z-index: 1`; stopped
+(`clear()`) and removed when the winning state ends, replayed when re-entered.
+Deliberately unconfigurable - integrators wanting their own celebration supply
+a `win_callback`.
 
 ### Dialog wrappers are hoisted to body by jQuery UI 1.14 (confirmed 2026-11-28 by tools/verify harness)
 `dialogue_helper()` appends `#dialog` to `parent_element` (ADR-0006), but
@@ -233,11 +225,12 @@ occasional near-miss fitting).
 `python3 -m http.server` in the repo root and open `/tools/verify/`. Results
 below recorded 2026-11-28 on the 3.2.1 branch (headless Chrome 158).
 
-1. Recorded structure: `#rain` is `z-index: -1`, `position: fixed`; body
-   background `rgb(255, 255, 255)` and highlighted cells opaque `rgb(0, 128,
-   0)` - the "confetti painted behind an opaque page" hypothesis holds
-   structurally; final visibility is pending the open win-celebration decision.
-   (src/app.js:154-161)
+1. Recorded 2026-11-28, then fixed (ADR-0027): `#rain` was `z-index: -1` under
+   an opaque white `body` - the "painted behind an opaque page" hypothesis held,
+   so the canvas is now `z-index: 0; pointer-events: none` with the wrapper at
+   z-index 1. Harness checks 4c-4e verify the layering and teardown; final
+   eyeball (confetti visible between bg and board) still on the open page.
+   (src/app.js #start_confetti)
 2. RESOLVED: dialogs open, stay modal and tear down correctly with jQuery
    4.1.0 + jQuery UI 1.14.1 as pinned (harness PASS) - but UI 1.14 hoists the
    dialog wrapper to `body`, see the newly confirmed entry above.

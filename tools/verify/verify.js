@@ -106,12 +106,22 @@ async function run_all() {
     ok('4b. win adds the #rain canvas', confetti_canvas !== null, '');
     if (confetti_canvas) {
         const canvas_style = getComputedStyle(confetti_canvas);
-        info('4c. confetti visibility facts (ISSUES q1)',
-             `canvas z-index ${canvas_style.zIndex}, position ${canvas_style.position}; ` +
-             `body background ${getComputedStyle(document.body).backgroundColor}; ` +
-             `cell background ${getComputedStyle($('.bingo-cell')[0]).backgroundColor}. ` +
-             'Eyeball: do you see confetti moving behind the opaque cells?');
+        const wrapper_style = getComputedStyle($('.bingo-embed-wrapper')[0]);
+        ok('4c. confetti paints behind the board but above the page, and never blocks input',
+           canvas_style.zIndex === '0' && canvas_style.pointerEvents === 'none' &&
+           wrapper_style.position === 'relative' && wrapper_style.zIndex === '1',
+           `canvas z-index ${canvas_style.zIndex}, pointer-events ${canvas_style.pointerEvents}; ` +
+           `wrapper position ${wrapper_style.position}, z-index ${wrapper_style.zIndex}; ` +
+           `body bg ${getComputedStyle(document.body).backgroundColor}. Eyeball: confetti should move between page bg and board.`);
     }
+    // 4d/4e: leaving and re-entering the winning state tears down / replays the show (ADR-0027)
+    $('#bingo-container .bingo-cell').eq(4).trigger('click');
+    ok('4d. leaving the winning state removes the #rain canvas',
+       document.getElementById('rain') === null, '');
+    $('#bingo-container .bingo-cell').eq(4).trigger('click');
+    await wait(900);
+    ok('4e. re-entering the winning state celebrates again',
+       document.getElementById('rain') !== null, '');
     dismiss_dialog();
 
     // 5: load path (storage -> board -> checked cells)

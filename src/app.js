@@ -75,6 +75,7 @@ class BingoApp {
     FIT_TEXT_MAX_FONT_SIZE = 22
     FIT_TEXT_FONT_STEP = 0.5
     BOARD_INFO_HEIGHT_DIVISOR = 2
+    #confetti = null
     
     constructor(input_points=null, parent_element=null, layout=null, debug=null, seed=null, win_callback=null, disclaimer_content=null, force_disclaimer=null, reap_after_days=null) {
         this.debug_enabled = debug || false
@@ -173,38 +174,65 @@ class BingoApp {
             this.debug('Winning state detected')
             this.#handle_winning()
         } else {
+            if (this.board.won) {
+                this.debug('Winning state ended, tearing down the celebration')
+                this.#stop_confetti()
+            }
             this.board.won = false
         }
     }
 
     #handle_winning() {
         setTimeout(() => {
-            if ($('#rain').length === 0) {
-                $('body').append($('<canvas>').attr("id", "rain").css({
-                    position: "fixed",
-                    top: "0",
-                    left: "0",
-                    width: "100%",
-                    height: "100%",
-                    "z-index": "-1"
-                }))
-                this.log("CONFETTI!");
-                try {
-                    // confetti-js is optional; the generator throws when the CDN script never loaded
-                    const confettiSettings = { "target": "rain", "max": "80", "size": "3", "animate": true, "props": ["square", "line"], "colors": [[165, 104, 246], [230, 61, 135], [0, 199, 228], [253, 214, 126]], "clock": "25" };
-                    const confetti = new ConfettiGenerator(confettiSettings);
-                    confetti.render();
-                }
-                catch (err) {
-                    this.log('The Confetti is a lie.')
-                }
-            }
+            this.#start_confetti()
             if (!this.board.won) {
                 this.board.won = true
                 this.set_local_board()
                 this.win_callback()
             }
         }, this.WIN_DELAY_MS);
+    }
+
+    #start_confetti() {
+        if ($('#rain').length > 0) {
+            return
+        }
+        // The celebration is a site-wide layer painted *behind* the board on purpose
+        // (readable board, clickable UI): z-index 0 + pointer-events:none keep the page
+        // operable while style.css lifts .bingo-embed-wrapper above the canvas. There is
+        // deliberately no confetti configuration surface - integrators who want their own
+        // celebration pass their own win_callback (ADR-0027).
+        $('body').append($('<canvas>').attr("id", "rain").css({
+            position: "fixed",
+            top: "0",
+            left: "0",
+            width: "100%",
+            height: "100%",
+            "z-index": "0",
+            "pointer-events": "none"
+        }))
+        this.log("CONFETTI!");
+        try {
+            // confetti-js is optional; the generator throws when the CDN script never loaded
+            const confettiSettings = { "target": "rain", "max": "80", "size": "3", "animate": true, "props": ["square", "line"], "colors": [[165, 104, 246], [230, 61, 135], [0, 199, 228], [253, 214, 126]], "clock": "25" };
+            this.#confetti = new ConfettiGenerator(confettiSettings);
+            this.#confetti.render();
+        }
+        catch (err) {
+            this.log('The Confetti is a lie.')
+        }
+    }
+
+    #stop_confetti() {
+        try {
+            // clear() stops the animation loop; a half-loaded CDN generator may lack it
+            this.#confetti?.clear();
+        }
+        catch (err) {
+            this.log('The Confetti is a lie.')
+        }
+        this.#confetti = null
+        $('#rain').remove()
     }
 
     check_rows(input=null) {

@@ -52,6 +52,7 @@ change can disagree with a *record* instead of rediscovering the argument.
 | 0013 | Behaviour | Point list must be able to fill the board; oversized layouts shrink | Draft |
 | 0014 | Behaviour | Pointer-only interaction with plain divs | Draft |
 | 0015 | Behaviour | User-facing strings are Swedish | Draft |
+| 0027 | Behaviour | Win confetti: page-wide layer behind the board, no config | Proposed |
 | 0016 | Persistence | Forced disclaimer once per browser, shared across boards | Draft |
 | 0017 | Persistence | Saved boards store literal prompt text | Draft |
 | 0018 | Persistence | A saved board's layout wins over the constructor argument | Draft |
@@ -560,6 +561,48 @@ their own `disclaimer_content` and point lists rather than translating the core.
 
 Evidence: AGENTS.md "Comments and identifiers in English; user-facing strings/
 dialogs stay Swedish"; src/app.js builtin strings, dialog content.
+
+## ADR-0027: Win confetti is a page-wide layer behind the board, with no config surface
+
+Date: 2026-11-28   Status: Proposed   Category: Behaviour
+
+Context: The win celebration (`#rain` canvas) appended to `document.body` with
+`z-index: -1` was meant to be an easy-to-adopt celebration while keeping the
+board readable and the menu clickable. In practice it painted under the opaque
+`body` background (mostly invisible), and it was never stopped or removed -
+animating forever after the win, surviving unchecks and reloads (ISSUES.md).
+
+Decision: keep the celebration page-wide and *behind* the board - that is the
+intent the `-1` was reaching for - and fix it to actually work:
+- canvas at `z-index: 0` with `pointer-events: none` (never intercepts input),
+  while `.bingo-embed-wrapper` is `position: relative; z-index: 1`
+  (style.css), layering: page background < confetti < board.
+- it is torn down (`ConfettiGenerator.clear()` + canvas removal) when the
+  winning state ends, and replays when the state is re-entered.
+- there is deliberately **no** confetti configuration surface. Integrators who
+  want a different celebration (placement, style, none at all) supply their own
+  `win_callback` instead - the core's default stays a zero-knob one-liner to
+  adopt.
+
+Alternatives:
+- Scope the canvas inside `parent_element`. Cons: a smaller celebration and
+  containment edge cases (transform/filter ancestors anchor `position: fixed`)
+  for a feature whose point is a page-wide moment; the dialog containment intent
+  (ADR-0006) does not need to extend to a decorative one-shot overlay.
+- Paint above the board. Cons: hides the board it is celebrating and requires
+  dismissal interaction the core deliberately avoids.
+
+Consequences: visual layering is now a contract between the canvas z-index and
+the wrapper's z-index in style.css - both sides must move together. A
+third-party host with an opaque `body` background can still hide the default
+celebration; that is accepted under the same reasoning as ADR-0006's accepted
+paint limits (ADR-0028), and such hosts opt out via `win_callback`.
+
+Evidence: src/app.js `#start_confetti()`/`#stop_confetti()`/`evaluate_state()`;
+src/style.css `.bingo-embed-wrapper`; harness checks 4b-4e.
+
+Related: ADR-0012 (win definition); ADR-0028 (accepted body-level paint limits);
+see also ADR-0029 (`won` mirrors the winning state, so replays are on purpose).
 
 ## ADR-0016: Forced disclaimer once per browser, shared across boards
 

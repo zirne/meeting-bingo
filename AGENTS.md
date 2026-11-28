@@ -47,6 +47,10 @@ each are recorded in ADR.md.
   embedded instances.
 - Dialogs open inside the app's own parent_element container, never a hardcoded
   global one.
+- Win confetti is a page-wide celebration BEHIND the board (canvas z-index 0 vs
+  .bingo-embed-wrapper z-index 1 - they layer together), torn down when the
+  winning state ends. No confetti config knobs on purpose: custom celebration =
+  your own win_callback (ADR-0027).
 - Interaction is pointer-only (click/tap, PC+tablet+phone). Cells are plain divs;
   no <button>/keyboard model is required.
 - Saved boards store the full literal prompt text on purpose. Changing

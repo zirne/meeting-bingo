@@ -7,6 +7,11 @@
   margin: 0 auto;
   box-sizing: border-box;
 
+  /* Sit above the win-confetti canvas (z-index 0, see app.js #start_confetti)
+     so the celebration paints behind the board but not under the page (ADR-0027) */
+  position: relative;
+  z-index: 1;
+
   /* Bootstrap 3's font stack, kept intentionally so embedded/standalone
      boards render identically regardless of host page styles */
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
