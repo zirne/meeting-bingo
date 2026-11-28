@@ -76,6 +76,8 @@ each are recorded in ADR.md.
 - tools/sync-variations -> copies the gitignored variations/<site>/ app.js +
   style.css from src/ (--check mode reports drift and exits 1). src/ always
   wins; never port changes from the copies back by hand.
+- tools/check-sri -> re-downloads every pinned CDN url in any index.html and
+  verifies its integrity hash (exit 1 on mismatch; run after CDN changes).
 - ADR.md -> architecture decision records: why a choice was made, what it bought
   and cost, which record supersedes it. AGENTS.md only carries the conclusions.
 
@@ -92,6 +94,9 @@ If you change a CDN tag (or version) in any index.html, regenerate its integrity
 attr or the browser blocks it:
 
     ./tools/checksummer <full-url>
+
+Verify all hashes with `./tools/check-sri` (re-downloads every pinned url,
+exit 1 on drift).
 
 ## State / persistence
 Board lives in localStorage under `meeting-bingo:<seed>` (saved board data is

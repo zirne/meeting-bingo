@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Verify SRI integrity hashes of the version-pinned CDN deps in every index.html.
+
+Re-downloads each pinned url, recomputes its sha256 and compares it to the
+integrity attribute (same pipeline as tools/checksummer). Exits 1 on a
+mismatch, an unreachable url or a CDN tag without a hash. Google Fonts
+stylesheets are skipped on purpose: their content varies per browser and they
+carry no integrity attribute (see src/index.html).
+"""
+import base64
+import glob
+import hashlib
+import pathlib
+import re
+import sys
+import urllib.request
+
+SKIP_HOSTS = ("fonts.googleapis.com", "fonts.gstatic.com")
+
+
+def sri_of(data):
+    return "sha256-" + base64.b64encode(hashlib.sha256(data).digest()).decode()
+
+
+def check_file(path):
+    html = pathlib.Path(path).read_text(encoding="utf-8")
+    problems = 0
+    for tag in re.findall(r"<(?:script|link)\b[^>]*>", html, flags=re.S):
+        url_match = re.search(r'(?:src|href)="([^"]+)"', tag)
+        if not url_match or not url_match.group(1).startswith("http"):
+            continue
+        url = url_match.group(1)
+        if any(host in url for host in SKIP_HOSTS):
+            continue
+        integrity_match = re.search(r'integrity="([^"]+)"', tag)
+        if not integrity_match:
+            print(f"MISSING-HASH {path}: {url}")
+            problems += 1
+            continue
+        try:
+            with urllib.request.urlopen(url, timeout=30) as response:
+                data = response.read()
+        except Exception as error:
+            print(f"UNREACHABLE  {path}: {url} ({error})")
+            problems += 1
+            continue
+        declared = integrity_match.group(1)
+        actual = sri_of(data)
+        if actual == declared:
+            print(f"ok           {path}: {url}")
+        else:
+            print(f"MISMATCH     {path}: {url}\n"
+                  f"  declared: {declared}\n"
+                  f"  actual:   {actual}")
+            problems += 1
+    return problems
+
+
+root = pathlib.Path(__file__).resolve().parent.parent
+pages = [str(p) for p in root.glob("src/index.html")]
+pages += sorted(glob.glob(str(root / "variations" / "*" / "index.html")))
+total = 0
+for page in pages:
+    total += check_file(page)
+sys.exit(1 if total else 0)
