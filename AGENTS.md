@@ -44,6 +44,11 @@ accident.
   stay usable and silent on third-party sites that have their own UI, without
   interfering with it.
 
+## Proposing fixes
+- Before proposing a fix, ask what the intended design/behaviour is. Do not
+  assume a behaviour is wrong; if intent is unclear, ask first, then propose.
+- When proposing a fix, include pros and cons of the option(s) you suggest.
+
 ## Layout
 - src/app.js  -> BingoApp core: gen, persistence, render, win, dialogs.
 - src/menu.js -> Menu: navbar dialogs (thin wrapper over app + jQuery UI dialog).
