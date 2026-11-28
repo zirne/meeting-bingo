@@ -19,8 +19,3 @@
 - jQuery 3.6.0 -> 3.7.1; jQuery UI 1.13.2 -> 1.14.1; Bootstrap 3.3.7 -> 3.4.1
   (last 3.x release, EOL). Also evaluate larger moves: dropping Bootstrap for
   the standalone page, or jQuery UI alternatives.
-
-## Nice to have
-- `<html lang="sv">` on the standalone page and variations; improves screen
-  reader pronunciation, browser translate detection and search indexing. The
-  wrapper-level lang set by render() does not cover the navbar or dialogs.
