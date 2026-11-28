@@ -38,7 +38,7 @@ class Menu {
             stale_dialog.remove()
         }
 
-        let diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
+        const diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
         $(app.parent_element).append(diag);
 
         $( function () {

@@ -156,8 +156,8 @@ class BingoApp {
                 this.log("CONFETTI!");
                 try { 
                     //If the required library exists, we can run this
-                    var confettiSettings = { "target": "rain", "max": "80", "size": "3", "animate": true, "props": ["square", "line"], "colors": [[165, 104, 246], [230, 61, 135], [0, 199, 228], [253, 214, 126]], "clock": "25" };
-                    var confetti = new ConfettiGenerator(confettiSettings);
+                    const confettiSettings = { "target": "rain", "max": "80", "size": "3", "animate": true, "props": ["square", "line"], "colors": [[165, 104, 246], [230, 61, 135], [0, 199, 228], [253, 214, 126]], "clock": "25" };
+                    const confetti = new ConfettiGenerator(confettiSettings);
                     confetti.render();
                 }
                 catch (err) {
@@ -238,23 +238,23 @@ class BingoApp {
 
     render() {
         this.debug('Rendering board');
-        let root_element = $(this.parent_element);
+        const root_element = $(this.parent_element);
 
         const layout = this.board.layout;
         const totalCells = layout * layout;
 
-        let wrapper = $('<div>', {
+        const wrapper = $('<div>', {
             'class': 'bingo-embed-wrapper',
             'lang': 'sv',
             'style': `--grid-size: ${layout};`
         });
 
-        let board = $('<div>', { 'class': 'bingo-board' });
+        const board = $('<div>', { 'class': 'bingo-board' });
 
         for (let index = 0; index < totalCells; index++) {
             const square = this.board.board[index];
 
-            let cell = $('<div>', {
+            const cell = $('<div>', {
                 'data-bingo-square-index': index,
                 'class': 'bingo-cell',
                 'click': this.toggle_square.bind(this)
@@ -314,7 +314,7 @@ class BingoApp {
     }
 
     toggle_square(event) {
-        let index = parseInt(event.target.closest('.bingo-cell').dataset.bingoSquareIndex)
+        const index = parseInt(event.target.closest('.bingo-cell').dataset.bingoSquareIndex)
         this.debug('Toggling ' + this.board.board[index].text + ' to ' + !this.board.board[index].checked)
         
         this.board.board[index].checked = !this.board.board[index].checked // Flip checked when pressed
@@ -328,10 +328,10 @@ class BingoApp {
         this.debug('Generating board from scratch')
         let seed = parseInt(this.seed, 16) // Seed has to be an int in this process
         let current_index = this.points.length, temporary_value, random_index;
-        let points = [...this.points]  // local copy to not modify input points
+        const points = [...this.points]  // local copy to not modify input points
 
-        let pseudo_random = function () {
-            let x = Math.sin(seed++) * 10000;
+        const pseudo_random = function () {
+            const x = Math.sin(seed++) * 10000;
             return x - Math.floor(x);
         };
         this.debug('Shuffling board')
@@ -347,15 +347,15 @@ class BingoApp {
         }
         this.debug('Arranging board')
         // Slice and populate data
-        let board = points.slice(0, this.layout * this.layout)
-        let board_data = []
+        const board = points.slice(0, this.layout * this.layout)
+        const board_data = []
         for (let i = 0; i < board.length; i++) {
             board_data.push({
                 'text': board[i],
                 'checked': false
             });
         }
-        let data = {
+        const data = {
             'board_id': this.seed,
             'layout': this.layout,
             'board': board_data,
@@ -366,7 +366,7 @@ class BingoApp {
     }
 
     get_seed_from_url() {
-        let params = new URLSearchParams(window.location.search);
+        const params = new URLSearchParams(window.location.search);
         return params.get('board')
     }
 
@@ -436,7 +436,7 @@ class BingoApp {
     }
 
     board_info() {
-        let content = $('<div>').css({ "height": window.innerHeight / 2, overflow: "auto" }).append(
+        const content = $('<div>').css({ "height": window.innerHeight / 2, overflow: "auto" }).append(
             $('<p>').text("Just nu så finns " + this.points.length + " stycken olika saker som kan hamna på bingobrickan\nFler saker kan tillkomma framöver, samt funktionen att välja vilka som är möjliga att få med i sin bricka.")
         );
         this.points.forEach((p, i) => {
@@ -454,7 +454,7 @@ class BingoApp {
             stale_dialog.remove()
         }
 
-        let diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
+        const diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
         $(this.parent_element).append(diag);
 
         $( function () {
