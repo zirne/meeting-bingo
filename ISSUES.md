@@ -113,7 +113,11 @@ the close-the-tab contract and make the dialog honest about it?
   cons - still a half-measure that a subsequent click undoes.
 
 ### History entries per page load - src/app.js:401-408
-`set_seed_to_url()` uses `pushState`, so the constructor's mirror push adds a
+**RESOLVED (ADR-0022):** the mirror now uses `replaceState`; Back leaves the
+page. Chosen over pushState+popstate per ADR-0022 (nav links' `href="#"` hash
+churn is still open).
+
+Original finding: `set_seed_to_url()` uses `pushState`, so the constructor's mirror push adds a
 history entry on every load; there is no `popstate` handler, so Back/Forward step
 through no-op states instead of leaving the page (and nav links use `href="#"`,
 adding hash churn).

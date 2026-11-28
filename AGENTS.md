@@ -45,7 +45,8 @@ each are recorded in ADR.md.
   out-of-range/corrupt stored boards are discarded and regenerated (ADR-0020),
   never repaired.
 - The ?board=<hex> URL mirroring is intentional (survives reloads, shareable
-  boards) and stays minimal: query only, never path or hash.
+  boards) and stays minimal: query only, never path or hash. It rewrites via
+  replaceState, never pushState - Back must leave the page (ADR-0022).
 - The forced disclaimer is once per browser (meeting-bingo:disclaimer), shared
   across all boards - intended.
 - When localStorage is blocked, the app runs on purpose: non-persistent mode

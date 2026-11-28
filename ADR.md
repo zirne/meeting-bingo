@@ -43,6 +43,7 @@ the same arguments.
 | 0019 | App degrades to non-persistent mode when localStorage is blocked | Accepted |
 | 0020 | Stored board data is strictly validated; invalid boards regenerate | Accepted |
 | 0021 | Point list must be able to fill the board; oversized layouts shrink | Accepted |
+| 0022 | URL board mirror uses replaceState; Back leaves the page | Accepted |
 
 ## Template
 
@@ -666,3 +667,33 @@ ragged-board false-win class is sealed (together with ADR-0020).
 
 Evidence: AGENTS.md "Board = layout*layout cells"; ADR-0015, ADR-0020;
 src/app.js constructor generation guards.
+
+## ADR-0022: URL board mirror uses replaceState; Back leaves the page
+
+Date: 2026-11-28   Status: Accepted
+
+Context: ADR-0010 left "pushState or replaceState" open. The constructor mirrored
+the seed with `pushState`, so every page load added a history entry while no
+`popstate` handler existed: Back/Forward walked through no-op states instead of
+leaving the page (ISSUES.md).
+
+Decision: the mirror uses `history.replaceState` (the `board` query param and
+its sharing behaviour, ADR-0010, unchanged). Back returns to where the visitor
+came from. Closes the open question in ADR-0010's Consequences.
+
+Alternatives:
+- Keep pushState and add a popstate handler to make "Back through my boards"
+  a feature. Pros: real navigation between visited seeds. Cons: the
+  one-app-per-page model (ADR-0005) would have to regenerate/restore whole
+  boards on navigation, fights host pages that own their own history, and
+  nobody asked for it.
+- Do not mirror through history API at all (rely on reload reading the URL).
+  Cons: then in-page seed changes (generate new board) would desync URL and
+  storage.
+
+Consequences: history pollution is gone; there is deliberately no back-to-the-
+previous-board workflow, and host pages can rely on us never leaving extra
+history entries. Undoing this re-enables the Back dead-zone.
+
+Evidence: AGENTS.md "?board=<hex> URL mirroring is intentional";
+ADR-0010 Consequences; src/app.js set_seed_to_url.

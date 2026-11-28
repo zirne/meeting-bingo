@@ -102,7 +102,7 @@ class BingoApp {
             this.log('Invalid seed detected, generating board from new seed')
             this.seed = this.generate_seed()
         }
-        // Push seed to URL bar to ensure that it exists in case of reload
+        // Mirror seed to URL bar to ensure that it exists in case of reload, replacing instead of pushing so Back leaves the page as expected
         this.set_seed_to_url(this.seed)
         
         // Prune boards left untouched for longer than reap_after_days before loading
@@ -481,7 +481,7 @@ class BingoApp {
 
         if (window.location.pathname + window.location.search + window.location.hash === newUrl) return;
 
-        window.history.pushState({ board: val }, '', newUrl);
+        window.history.replaceState({ board: val }, '', newUrl);
     }
 
     validate_seed() {
