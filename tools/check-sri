@@ -59,6 +59,7 @@ def check_file(path):
 root = pathlib.Path(__file__).resolve().parent.parent
 pages = [str(p) for p in root.glob("src/index.html")]
 pages += sorted(glob.glob(str(root / "variations" / "*" / "index.html")))
+pages += [str(p) for p in root.glob("tools/verify/index.html")]
 total = 0
 for page in pages:
     total += check_file(page)

@@ -80,6 +80,8 @@ each are recorded in ADR.md.
   verifies its integrity hash (exit 1 on mismatch; run after CDN changes).
 - tools/bump-version -> sets app_version in src/app.js and warns when the
   branch name disagrees with the version.
+- tools/verify/ -> manual in-browser verification harness (serve the repo root
+  and open /tools/verify/); its CDN tags are covered by tools/check-sri.
 - ADR.md -> architecture decision records: why a choice was made, what it bought
   and cost, which record supersedes it. AGENTS.md only carries the conclusions.
 

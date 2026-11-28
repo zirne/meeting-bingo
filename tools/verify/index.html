@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sv">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>meeting-bingo - verification harness</title>
+        <!-- Dependency tags mirror src/index.html (ADR-0002); tools/check-sri covers this page too -->
+        <!-- jQuery -->
+        <script src="https://code.jquery.com/jquery-4.1.0.min.js"
+            integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
+        <!-- Bootstrap-->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.9/js/bootstrap.bundle.min.js"
+            integrity="sha256-StKtMKffH6CmFcTP6xrv++kgGajf8CYsmUZKy9Vtylw=" crossorigin="anonymous"></script>
+        <!-- jQuery UI -->
+        <script src="https://code.jquery.com/ui/1.14.1/jquery-ui.min.js"
+            integrity="sha256-AlTido85uXPlSyyaZNsjJXeCs07eSv3r43kyCVc8ChI=" crossorigin="anonymous"></script>
+        <!-- CSS -->
+        <!-- jQuery UI -->
+        <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.14.1/themes/black-tie/jquery-ui.css"
+            integrity="sha256-QPnMQHCYQTtWvWu8opMcYy+vysCkur2/xWLQkoI5Uhg=" crossorigin="anonymous">
+        <!-- Bootstrap-->
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.9/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha256-nKrJd6CvDCIpq9OX7uM0WJnEAg2ioaC3EcHMVD/jcZ0=" crossorigin="anonymous">
+        <link rel="stylesheet" type="text/css" href="../../src/style.css">
+        <style>
+            body { max-width: 920px; margin: 1rem auto; padding: 0 1rem; }
+            table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+            th, td { border: 1px solid #888; padding: 6px 8px; text-align: left; vertical-align: top; font-size: 14px; }
+            .pass { background: #e2f4e2; }
+            .fail { background: #fbeeee; }
+            .info { background: #fdf6e3; }
+            #summary { font-weight: bold; }
+        </style>
+    </head>
+    <body>
+        <h1>meeting-bingo verification harness</h1>
+        <p>
+            Manual, dependency-free checks against <code>../../src/app.js</code> (ADR-0018).
+            Run it from a real origin, not <code>file://</code>: in the repo root run
+            <code>python3 -m http.server</code> and open
+            <code>http://localhost:8000/tools/verify/</code>.
+        </p>
+        <p id="file-warning" class="info" hidden>
+            This page is on <code>file://</code>: history/localStorage origin
+            semantics are unreliable there. Use the http.server form above.
+        </p>
+        <p>Run tests: <button id="run">Run all checks</button> <span id="summary"></span></p>
+        <table>
+            <thead><tr><th>#</th><th>Check</th><th>Result</th><th>Notes</th></tr></thead>
+            <tbody id="results"></tbody>
+        </table>
+        <h2>The board (from the last checked step)</h2>
+        <div id="bingo-container"></div>
+        <h2>Still manual (needs human eyes / a real device)</h2>
+        <ul>
+            <li>Confetti visibility on <em>your</em> screen during and after a win (step 4 leaves the
+                canvas in place - is it moving behind the board?).</li>
+            <li>Blocked-storage mode: open the standalone page in private mode / with storage
+                blocked; expect the warning notice, working board, and disclaimer on every load.</li>
+            <li>jQuery UI dialog appearance and modal behaviour on phone/tablet sizes.</li>
+            <li>Click lag on a low-end tablet at 7x7 (step 10 reports the desktop number).</li>
+        </ul>
+        <script src="../../src/app.js"></script>
+        <script src="verify.js"></script>
+    </body>
+</html>

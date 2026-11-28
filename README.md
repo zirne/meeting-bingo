@@ -61,6 +61,7 @@ No build step. [tools/](./tools) holds dependency-free helper scripts:
 - `tools/check-sri` - re-download every pinned CDN url and verify its integrity hash.
 - `tools/sync-variations` - refresh (or `--check`) the gitignored `app.js`/`style.css` copies in `variations/<site>/` from `src/`.
 - `tools/bump-version <X.Y.Z>` - set `app_version` in `src/app.js`, warn on branch mismatch.
+- `tools/verify/index.html` - manual browser checks against the core; serve the repo root (`python3 -m http.server`) and open `/tools/verify/`.
 
 # Roadmap
 Ideas and planned work are tracked in [ROADMAP.md](./ROADMAP.md).

@@ -1,8 +1,9 @@
 # Issues
 
-Known and suspected problems from the 3.2.1 code review. No fixes have been made
-yet; most entries are blocked on a design decision. Per AGENTS.md: settle the
-intended behaviour first, then fix - and weigh the listed options' pros/cons.
+Known and suspected problems from the 3.2.1 code review. Several are now
+**RESOLVED** (marked per entry, fixed on the 3.2.1 branch); the rest are open,
+most blocked on a design decision. Per AGENTS.md: settle the intended
+behaviour first, then fix - and weigh the listed options' pros/cons.
 
 Line numbers refer to `src/` at the tip of the `3.2.1` branch. The gitignored
 `variations/*/app.js` and `variations/*/style.css` are kept in sync with `src/`
@@ -99,6 +100,24 @@ Options: canvas inside `wrapper` with a normal z-index and removal in
 `render()`/`evaluate_state()` (pros: contained, no runaway animation, plays well
 with third-party hosts; cons: confetti is visually smaller/behind cells, needs a
 browser check to look right).
+
+### Dialog wrappers are hoisted to body by jQuery UI 1.14 (confirmed 2026-11-28 by tools/verify harness)
+`dialogue_helper()` appends `#dialog` to `parent_element` (ADR-0006), but
+`diag.dialog()` re-parents the widget wrapper *and content* to `document.body`
+as of the pinned jQuery UI 1.14.1 (harness: 0 `.ui-dialog` inside the
+container, 1 in body). So the containment promise only holds at insertion
+time: on host pages that clip/transform their container, dialog *painting*
+escapes it (our own pages looked fine because jQuery UI centers on the window
+anyway). `$("#dialog")` teardown still works (global lookup), and hoisted
+dialogs/overlays simply live on `body` across app re-renders - `root.empty()`
+no longer touches them (probe: modal + overlay survive a full `render()`).
+Design question: accept body-level rendering (amend ADR-0006's claim to "we
+insert inside parent_element; the library paints at body level"), or fight
+the library.
+- Accept: pros - one doc change plus a small teardown line, matches the
+  library's actual model; cons - the guest model was softer than advertised.
+- Fight: pros - keeps ADR-0006 literally; cons - CSS/containment hacks against
+  a library that does not want to be contained.
 
 ### "Delete my data" link does not delete - src/app.js:456-461
 The Kakor dialog's link removes the `meeting-bingo:*` keys but leaves the
@@ -224,15 +243,24 @@ occasional near-miss fitting).
 
 ## Needs browser verification
 
-Nothing here is confirmed by execution; there is no test tooling.
-1. Is the win confetti actually visible, given canvas `z-index: -1` under
-   Bootstrap 5's opaque `body` background and behind opaque white cells?
+`tools/verify/index.html` now automates much of this (ADR-0018): run
+`python3 -m http.server` in the repo root and open `/tools/verify/`. Results
+below recorded 2026-11-28 on the 3.2.1 branch (headless Chrome 158).
+
+1. Recorded structure: `#rain` is `z-index: -1`, `position: fixed`; body
+   background `rgb(255, 255, 255)` and highlighted cells opaque `rgb(0, 128,
+   0)` - the "confetti painted behind an opaque page" hypothesis holds
+   structurally; final visibility is pending the open win-celebration decision.
    (src/app.js:154-161)
-2. Do the jQuery UI dialogs work with jQuery 4.1.0 + jQuery UI 1.14.1 as pinned?
-   The SRI hashes verify, compatibility does not.
-3. Does `fit_text()` ever leave text clipped/overlapping grid lines, and does the
-   `ResizeObserver` -> `fit_text` loop ever feedback-loop? (src/app.js:302-309)
-4. Is there measurable lag when toggling cells on a 7x7 board?
+2. RESOLVED: dialogs open, stay modal and tear down correctly with jQuery
+   4.1.0 + jQuery UI 1.14.1 as pinned (harness PASS) - but UI 1.14 hoists the
+   dialog wrapper to `body`, see the newly confirmed entry above.
+3. Half recorded: `fit_text` leaves 0 overflowing cells at 5x5 (settles at
+   18.5px); the ResizeObserver feedback loop stays an eyeball check (resize
+   the window in the harness). (src/app.js:302-309)
+4. Measured, but headless virtual time froze `performance.now` (~0.0 ms/click
+   at 7x7 is not trustworthy); the low-end tablet judgment stays manual via
+   the harness's own list.
 
 ## Process / tooling
 
