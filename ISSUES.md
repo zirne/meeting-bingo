@@ -153,10 +153,10 @@ already introduces `LAYOUT_MIN`/`LAYOUT_MAX`), the `500` win delay
 untracked copy also touches, so expect merge noise.
 
 ### Swedish strings / accessibility - src/index.html:37, variations/regeringsbildningsbingo.se/index.html:37
-`<span class="sr-only">Toggle navigation</span>` is English on a `lang="sv"` page
-(AGENTS: keep user-facing strings in Swedish), and Bootstrap 5 renamed
-`sr-only` to `visually-hidden`, so the navbar toggler currently has no accessible
-name at all. Low-risk fix.
+**RESOLVED:** both pages now use Bootstrap 5's `visually-hidden` with the
+Swedish "Växla navigering" for the navbar toggler (was English `sr-only`, a
+class Bootstrap 5 no longer defines, leaving the toggler unnamed).
+Integration-layer fix, no ADR needed (ADR-0026 scope).
 
 ### Menu dialog duplication - variations/regeringsbildningsbingo.se/menu.js:42-66
 `src/menu.js` was deliberately converted to delegate to
