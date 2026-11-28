@@ -43,11 +43,11 @@ the same arguments.
 | 0015 | Win is a full row or column; layout clamped to 4-7 | Draft |
 | 0016 | variations/ is the integration example, core copies gitignored | Draft |
 | 0017 | Four docs, four jobs: AGENTS, ROADMAP, ISSUES, ADR | Draft |
-| 0018 | Tooling is zero-dependency scripts under tools/ | Accepted |
-| 0019 | App degrades to non-persistent mode when localStorage is blocked | Accepted |
-| 0020 | Stored board data is strictly validated; invalid boards regenerate | Accepted |
-| 0021 | Point list must be able to fill the board; oversized layouts shrink | Accepted |
-| 0022 | URL board mirror uses replaceState; Back leaves the page | Accepted |
+| 0018 | Tooling is zero-dependency scripts under tools/ | Draft |
+| 0019 | App degrades to non-persistent mode when localStorage is blocked | Draft |
+| 0020 | Stored board data is strictly validated; invalid boards regenerate | Draft |
+| 0021 | Point list must be able to fill the board; oversized layouts shrink | Draft |
+| 0022 | URL board mirror uses replaceState; Back leaves the page | Draft |
 | 0023 | ADR acceptance belongs to humans; agents open records Proposed | Proposed |
 
 ## Template
@@ -540,7 +540,7 @@ Evidence: AGENTS.md "Future work ... ROADMAP.md ... ISSUES.md", AGENTS.md
 
 ## ADR-0018: Tooling is zero-dependency scripts under tools/
 
-Date: 2026-11-28   Status: Accepted
+Date: 2026-11-28   Status: Draft
 
 Context: ADR-0001 refused package.json/bundler/test-runner/CI because a toolchain
 shrinks the set of places the app can live - yet the repo already ships
@@ -577,7 +577,7 @@ ADR-0001 Consequences, ADR-0016 Consequences; tools/checksummer.
 
 ## ADR-0019: App degrades to non-persistent mode when localStorage is blocked
 
-Date: 2026-11-28   Status: Accepted
+Date: 2026-11-28   Status: Draft
 
 Context: Private-mode browsers and storage-blocking extensions make
 `localStorage.setItem` throw, so the original code crashed (or silently
@@ -609,7 +609,7 @@ Evidence: src/app.js #probe_storage()/storage_ok guards; src/style.css
 
 ## ADR-0020: Stored board data is strictly validated; invalid boards regenerate
 
-Date: 2026-11-28   Status: Accepted
+Date: 2026-11-28   Status: Draft
 
 Context: AGENTS claimed "saved board data is validated on load", but the check
 only verified `Array.isArray(board)` and `Number.isInteger(layout)`. A
@@ -643,7 +643,7 @@ src/app.js #is_valid_board_data().
 
 ## ADR-0021: Point list must be able to fill the board; oversized layouts shrink
 
-Date: 2026-11-28   Status: Accepted
+Date: 2026-11-28   Status: Draft
 
 Context: `generate_board()` sliced `points.slice(0, layout * layout)` with no
 guard, so a custom point list shorter than the board made `render()` throw on
@@ -675,7 +675,7 @@ src/app.js constructor generation guards.
 
 ## ADR-0022: URL board mirror uses replaceState; Back leaves the page
 
-Date: 2026-11-28   Status: Accepted
+Date: 2026-11-28   Status: Draft
 
 Context: ADR-0010 left "pushState or replaceState" open. The constructor mirrored
 the seed with `pushState`, so every page load added a history entry while no
