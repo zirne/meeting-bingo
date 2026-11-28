@@ -10,7 +10,7 @@ the same arguments.
 - Append a new record whenever an architectural or behavioural choice is made or
   changed. Never edit or delete an old record's decision - write a new record and
   mark the old one `Superseded by ADR-00NN`.
-- Statuses: `Proposed` (under discussion, not binding), `Accepted` (binding),
+- Statuses: `Draft` (still being refined), `Proposed` (under discussion, not binding), `Accepted` (binding),
   `Superseded by ADR-00MM` (kept for history).
 - Open questions stay in ISSUES.md. A question becomes a record only once
   decided; until then it is not an ADR.
@@ -22,28 +22,28 @@ the same arguments.
 
 | ADR | Title | Status |
 | --- | --- | --- |
-| 0001 | Vanilla JS + jQuery, no build step, no backend | Accepted |
-| 0002 | CDN dependencies are version-pinned with SRI hashes | Accepted |
-| 0003 | BingoApp is the embeddable core; Menu is an optional layer | Accepted |
-| 0004 | Customization through positional constructor arguments | Accepted |
-| 0005 | One app and one dialog per page | Accepted |
-| 0006 | Dialogs open inside the app's own parent_element | Accepted |
-| 0007 | Pointer-only interaction with plain divs | Accepted |
-| 0008 | Saved boards store literal prompt text | Accepted |
-| 0009 | A saved board's layout wins over the constructor argument | Accepted |
-| 0010 | localStorage board keyed by seed, mirrored to `?board=<hex>` | Accepted |
-| 0011 | Age-based reaping of stored boards | Accepted |
-| 0012 | Forced disclaimer once per browser, shared across boards | Accepted |
-| 0013 | Deterministic seeded shuffle makes a seed mean a board | Accepted |
-| 0014 | User-facing strings are Swedish | Accepted |
-| 0015 | Win is a full row or column; layout clamped to 4-7 | Accepted |
-| 0016 | variations/ is the integration example, core copies gitignored | Accepted |
-| 0017 | Four docs, four jobs: AGENTS, ROADMAP, ISSUES, ADR | Accepted |
+| 0001 | Vanilla JS + jQuery, no build step, no backend | Draft |
+| 0002 | CDN dependencies are version-pinned with SRI hashes | Draft |
+| 0003 | BingoApp is the embeddable core; Menu is an optional layer | Draft |
+| 0004 | Customization through positional constructor arguments | Draft |
+| 0005 | One app and one dialog per page | Draft |
+| 0006 | Dialogs open inside the app's own parent_element | Draft |
+| 0007 | Pointer-only interaction with plain divs | Draft |
+| 0008 | Saved boards store literal prompt text | Draft |
+| 0009 | A saved board's layout wins over the constructor argument | Draft |
+| 0010 | localStorage board keyed by seed, mirrored to `?board=<hex>` | Draft |
+| 0011 | Age-based reaping of stored boards | Draft |
+| 0012 | Forced disclaimer once per browser, shared across boards | Draft |
+| 0013 | Deterministic seeded shuffle makes a seed mean a board | Draft |
+| 0014 | User-facing strings are Swedish | Draft |
+| 0015 | Win is a full row or column; layout clamped to 4-7 | Draft |
+| 0016 | variations/ is the integration example, core copies gitignored | Draft |
+| 0017 | Four docs, four jobs: AGENTS, ROADMAP, ISSUES, ADR | Draft |
 
 ## Template
 
     ## ADR-00NN: <short title of the decision>
-    Date: YYYY-MM-DD   Status: Proposed | Accepted | Superseded by ADR-00MM
+    Date: YYYY-MM-DD   Status: Proposed | Draft | Superseded by ADR-00MM
 
     Context: the problem or pressure that forced a choice.
 
@@ -59,7 +59,7 @@ the same arguments.
 
 ## ADR-0001: Vanilla JS + jQuery, no build step, no backend
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: The product is a joke bingo board meant to be dropped onto whoever's
 website needs it - including sites maintained by non-developers. Anything that
@@ -89,7 +89,7 @@ src/index.html:9-27.
 
 ## ADR-0002: CDN dependencies are version-pinned with SRI hashes
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: With no build step, the HTML script/link tags *are* the dependency
 manifest. Unversioned CDN URLs (e.g. a jsdelivr "latest from a branch" form) can
@@ -118,7 +118,7 @@ tools/checksummer.
 
 ## ADR-0003: BingoApp is the embeddable core; Menu is an optional layer
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: The board is embedded on third-party sites that already have their own
 navigation and dialog conventions. A core that reaches for "our" navbar would
@@ -145,7 +145,7 @@ src/menu.js:1-34, src/index.html:66-67.
 
 ## ADR-0004: Customization through positional constructor arguments
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: A per-site board should not require forking `app.js`. An earlier shape
 wrote `key=value` arguments, which is not JavaScript at all - it only ran because
@@ -167,7 +167,7 @@ Alternatives:
 Consequences: new hooks are appended to the end (or reuse a default slot);
 reordering or removing a parameter is a breaking change that must supersede this
 record. `key=value` arguments must never reappear. Integrators need README or
-AGENTS at hand to read a call site, which is the accepted cost.
+AGENTS at hand to read a call site, which is the Draft cost.
 
 Evidence: AGENTS.md "Source of truth = code, not README" and "Never write
 `key=value` style args"; src/app.js:73,
@@ -175,7 +175,7 @@ variations/regeringsbildningsbingo.se/index.html:105-118, README.md:17-35.
 
 ## ADR-0005: One app and one dialog per page
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: Multiple boards per page (side-by-side comparisons, several meetings)
 was considered and no real use case demanded it. Multi-instance support has a
@@ -200,7 +200,7 @@ src/app.js:484-490.
 
 ## ADR-0006: Dialogs open inside the app's own parent_element
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: An embedded board is a guest in someone else's layout. A dialog that
 attaches to `document.body` escapes the host's container, can sit on top of the
@@ -217,7 +217,7 @@ Alternatives:
 
 Consequences: dialogs inherit host container constraints, so a host with
 `overflow: hidden` or transform/filter ancestors can clip or re-root them - that
-is the accepted price. Note the win confetti canvas currently appends to
+is the Draft price. Note the win confetti canvas currently appends to
 `document.body` (src/app.js:154-161), which is inconsistent with this record and
 is tracked as an open question in ISSUES.md.
 
@@ -226,7 +226,7 @@ src/app.js:490-491.
 
 ## ADR-0007: Pointer-only interaction with plain divs
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: The app is used on PC, tablet and phone, in a meeting, by people who are
 half-paying attention. No keyboard operation was ever asked for.
@@ -252,7 +252,7 @@ src/app.js:281-296, src/app.js:343-352.
 
 ## ADR-0008: Saved boards store literal prompt text
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: The point list changes over time. Storing references would let an edit
 to the list rewrite boards people had already saved and were playing with.
@@ -279,7 +279,7 @@ src/app.js:378-384, src/app.js:240-244.
 
 ## ADR-0009: A saved board's layout wins over the constructor argument
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: `layout` is passed by the integrator, but a saved 4x4 board may be
 loaded by page code that asks for 5x5. Whichever wins, someone's expectation is
@@ -306,7 +306,7 @@ src/app.js:84, src/app.js:112, src/app.js:270.
 
 ## ADR-0010: localStorage board keyed by seed, mirrored to `?board=<hex>`
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: Meeting pages get reloaded, phones get tab-crashed, and people want to
 send a link to the board they are playing. There is no server to hold state
@@ -337,7 +337,7 @@ src/app.js:396-408, src/menu.js:32-34.
 
 ## ADR-0011: Age-based reaping of stored boards
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: Because any shared link creates a board in *the visitor's* localStorage,
 one origin can accumulate dozens of half-finished boards from other people's
@@ -357,9 +357,9 @@ Alternatives:
   a settings dialog.
 
 Consequences: a link shared months later may regenerate instead of restoring -
-accepted. "Missing timestamp means reap" is mildly destructive for pre-reaper
+Draft. "Missing timestamp means reap" is mildly destructive for pre-reaper
 data and must be understood before changing either rule. `reap_after_days = 0` is
-accepted by validation and wipes stored boards at load.
+Draft by validation and wipes stored boards at load.
 
 Evidence: AGENTS.md "Boards carry a `last_modified` timestamp ... reaps all
 `meeting-bingo:<seed>` keys older than reap_after_days"; src/app.js:88,
@@ -367,7 +367,7 @@ src/app.js:101, src/app.js:242, src/app.js:246-264.
 
 ## ADR-0012: Forced disclaimer once per browser, shared across boards
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: The board's humour needs framing, but nagging a user on every board (or
 every reload) makes people bounce. Boards are per-seed and shareable, so a
@@ -393,7 +393,7 @@ all boards"; src/app.js:70, src/app.js:124-140.
 
 ## ADR-0013: Deterministic seeded shuffle makes a seed mean a board
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: Sharing and reloading boards by URL (ADR-0010) only works if a seed
 always produces the same arrangement, on any browser, at any later date.
@@ -412,7 +412,7 @@ Alternatives:
 
 Consequences: a seed can be shown, saved and shared with confidence, and the
 shuffle is order-stable given the same point list. The generator is weak-looking
-but only arranges prompts, so it is not a security surface. Two accepted wrinkles:
+but only arranges prompts, so it is not a security surface. Two Draft wrinkles:
 leading-zero hex seeds collapse to the same integer (ISSUES.md), and any change
 to this algorithm is a compatibility break for every board already in the wild -
 which is why it is recorded.
@@ -422,7 +422,7 @@ src/app.js:356-374, src/app.js:415-417.
 
 ## ADR-0014: User-facing strings are Swedish
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: The app is a joke about Swedish organizational meeting procedure
 (årsmöte, justerare, valberedare). Translated, the prompts stop making sense.
@@ -445,7 +445,7 @@ src/app.js:63-69, src/app.js:430-479.
 
 ## ADR-0015: Win is a full row or column; layout clamped to 4-7
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: Classic US bingo has diagonals and a free centre; Swedish meeting bingo
 as remembered by the authors was lines only. Prompt text length also bounds how
@@ -472,7 +472,7 @@ src/app.js:84, src/app.js:142-149, src/app.js:181-205, src/style.css:16-30.
 
 ## ADR-0016: variations/ is the integration example; core copies are gitignored
 
-Date: 2026-11-28 (backfilled; decision predates the record)   Status: Accepted
+Date: 2026-11-28 (backfilled; decision predates the record)   Status: Draft
 
 Context: A worked integration example is the headline feature - it must be
 runnable, but committing a duplicate `app.js`/`style.css` per site stores the
@@ -500,7 +500,7 @@ variations/regeringsbildningsbingo.se/.
 
 ## ADR-0017: Four docs, four jobs: AGENTS, ROADMAP, ISSUES, ADR
 
-Date: 2026-11-28   Status: Accepted
+Date: 2026-11-28   Status: Draft
 
 Context: Rules, plans, bug findings and settled decisions were all drifting into
 AGENTS.md and README.md at once, which made plans look like rules and decisions
