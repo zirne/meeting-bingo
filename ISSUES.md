@@ -162,7 +162,12 @@ Design question: "force seen once" (current) or "force acknowledged"?
 ## Conformity with AGENTS.md
 
 ### Magic numbers in the core
-The no-magic-numbers rule asks for named class fields. Still inline:
+**RESOLVED:** the layout clamp uses `LAYOUT_MIN`/`LAYOUT_MAX`; the win delay,
+`fit_text` ceiling/step and `board_info` height divisor are now class fields
+(`WIN_DELAY_MS`, `FIT_TEXT_MAX_FONT_SIZE`, `FIT_TEXT_FONT_STEP`,
+`BOARD_INFO_HEIGHT_DIVISOR`).
+
+Original finding: the no-magic-numbers rule asks for named class fields. Still inline:
 `4`/`7` in the layout clamp (src/app.js:84 - the untracked variation copy
 already introduces `LAYOUT_MIN`/`LAYOUT_MAX`), the `500` win delay
 (src/app.js:178), `fit_text`'s `22` ceiling and `0.5` step (src/app.js:318-338;

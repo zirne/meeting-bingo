@@ -71,6 +71,10 @@ class BingoApp {
     ]
     DISCLAIMER_FORCE_READ = true
     STORAGE_PREFIX = 'meeting-bingo'
+    WIN_DELAY_MS = 500
+    FIT_TEXT_MAX_FONT_SIZE = 22
+    FIT_TEXT_FONT_STEP = 0.5
+    BOARD_INFO_HEIGHT_DIVISOR = 2
     
     constructor(input_points=null, parent_element=null, layout=null, debug=null, seed=null, win_callback=null, disclaimer_content=null, force_disclaimer=null, reap_after_days=null) {
         this.debug_enabled = debug || false
@@ -204,7 +208,7 @@ class BingoApp {
                 this.set_local_board()
                 this.win_callback()
             }
-        }, 500);
+        }, this.WIN_DELAY_MS);
     }
 
     check_rows(input=null) {
@@ -392,7 +396,7 @@ class BingoApp {
         const cells = wrapper.find('.bingo-cell');
         if (!cells.length) return;
 
-        let fontSize = 22; // Higher ceiling for boards with shorter prompts
+        let fontSize = this.FIT_TEXT_MAX_FONT_SIZE; // Higher ceiling for boards with shorter prompts
         const minFontSize = 7;
 
         cells.css({
@@ -412,7 +416,7 @@ class BingoApp {
             });
 
             if (!overflows) break;
-            fontSize -= 0.5;
+            fontSize -= this.FIT_TEXT_FONT_STEP;
             cells.css('font-size', fontSize + 'px');
         }
     }
@@ -547,7 +551,7 @@ class BingoApp {
     }
 
     board_info() {
-        const content = $('<div>').css({ "height": window.innerHeight / 2, overflow: "auto" }).append(
+        const content = $('<div>').css({ "height": window.innerHeight / this.BOARD_INFO_HEIGHT_DIVISOR, overflow: "auto" }).append(
             $('<p>').text("Just nu så finns " + this.points.length + " stycken olika saker som kan hamna på bingobrickan\nFler saker kan tillkomma framöver, samt funktionen att välja vilka som är möjliga att få med i sin bricka.")
         );
         this.points.forEach((p, i) => {
