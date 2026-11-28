@@ -233,6 +233,7 @@ class BingoApp {
 
     set_local_board() {
         this.debug('Pushing state to local storage')
+        this.board.last_modified = Date.now()
         window.localStorage.setItem(this.board_storage_key(), JSON.stringify(this.board))
     }
 
@@ -359,7 +360,8 @@ class BingoApp {
             'board_id': this.seed,
             'layout': this.layout,
             'board': board_data,
-            'won': false
+            'won': false,
+            'last_modified': Date.now()
         }
         this.debug('Finished board generation: ' + JSON.stringify(data))
         return data
