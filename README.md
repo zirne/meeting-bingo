@@ -4,7 +4,7 @@ This is a bingo board app in Javascript and CSS. It's pretty simple and you coul
 Live demo can be found at [avgaalla.nu](https://avgaalla.nu)
 
 # Running locally
-Open [src/index.html](./src/index.html) in a modern browser, or serve it from a real origin (recommended - `file://` breaks the app's pushState/localStorage origin semantics):
+Open [src/index.html](./src/index.html) in a modern browser, or serve it from a real origin (recommended - `file://` breaks the app's replaceState/localStorage origin semantics):
 
     python3 -m http.server -d src
 

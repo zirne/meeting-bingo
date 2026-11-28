@@ -11,7 +11,8 @@ run npm/build/test. Exception (ADR-0018): dependency-free helper scripts under
 tools/ (bash/coreutils/python stdlib only) and the manual verification page
 under tools/verify/ - they install nothing. Run by opening src/index.html in a
 modern browser, or `python3 -m http.server -d src` (a real origin; file://
-breaks pushState/localStorage semantics). Verify manually with
+breaks replaceState/localStorage semantics; serve the repo root instead of
+-d src when using tools/verify/). Verify manually with
 tools/verify/index.html - still no automated test suite.
 
 ## Source of truth = code, not README
@@ -41,7 +42,7 @@ each are recorded in ADR.md.
   input_points or POINT_LIST_DEFAULT must NOT alter already-generated boards;
   do not "optimize" storage to point indices.
 - A saved board's layout wins over the constructor arg; layout only shapes a
-  newly generated board. Stowed data must be in range and well-shaped to win;
+  newly generated board. Stored data must be in range and well-shaped to win;
   out-of-range/corrupt stored boards are discarded and regenerated (ADR-0020),
   never repaired.
 - The ?board=<hex> URL mirroring is intentional (survives reloads, shareable
