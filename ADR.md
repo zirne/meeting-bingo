@@ -39,6 +39,7 @@ the same arguments.
 | 0015 | Win is a full row or column; layout clamped to 4-7 | Draft |
 | 0016 | variations/ is the integration example, core copies gitignored | Draft |
 | 0017 | Four docs, four jobs: AGENTS, ROADMAP, ISSUES, ADR | Draft |
+| 0018 | Tooling is zero-dependency scripts under tools/ | Accepted |
 
 ## Template
 
@@ -527,3 +528,40 @@ are expected rather than avoided.
 
 Evidence: AGENTS.md "Future work ... ROADMAP.md ... ISSUES.md", AGENTS.md
 "Proposing fixes"; ROADMAP.md, ISSUES.md.
+
+## ADR-0018: Tooling is zero-dependency scripts under tools/
+
+Date: 2026-11-28   Status: Accepted
+
+Context: ADR-0001 refused package.json/bundler/test-runner/CI because a toolchain
+shrinks the set of places the app can live - yet the repo already ships
+`tools/checksummer`, ISSUES.md calls a copy/drift-check script "worth having",
+and its "Needs browser verification" list is permanently unanswerable by
+clicking around. The real constraint was never "no tooling", it was "no
+dependencies".
+
+Decision: tooling means plain scripts under `tools/` that install nothing:
+bash/coreutils/python-stdlib only (checksummer, sync-variations, check-sri,
+bump-version) plus `tools/verify/`, a static page that asserts app behaviour in
+a real browser when a human opens it. No package.json, no npm-installed test
+runner, linter or CI - that half of ADR-0001 stands; this record narrows its
+"no test/lint tooling" wording to mean "no *dependency-bearing* tooling".
+
+Alternatives:
+- Dev-only Node (ESLint, Playwright). Pros: real automation, static checks that
+  could have caught the sloppy-mode `key=value` class of accident. Cons: Node is
+  not installed on the dev machine, an npm dependency tree appears next to a
+  project whose whole embedding story is "copy two files", and ADR-0001's
+  portability argument applies to contributors too.
+- Keep zero scripts beyond checksummer. Pros: nothing to maintain. Cons: the
+  repo's own documents show the failures this buys: variations copies drifting
+  ahead of src/, stale SRI notes, app_version disagreeing with the branch.
+
+Consequences: scripts must stay portable and dependency-free (shellcheck-clean
+bash), and verification is still not automatic - the verify page needs a human
+browser. Each script is first-class: it gets an AGENTS.md Layout entry and must
+be tested by whoever changes it. Undoing this record means deleting tools/, not
+just not using them.
+
+Evidence: AGENTS.md "No build/test/lint tooling" (as amended);
+ADR-0001 Consequences, ADR-0016 Consequences; tools/checksummer.

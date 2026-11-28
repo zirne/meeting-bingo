@@ -5,9 +5,14 @@ the whole point is that a bingo core can be customized and embedded into any
 site however the user prefers. No backend; all deps load from CDN. Hold this
 "customizable + embeddable" intent when weighing changes.
 
-## No build/test/lint tooling
-No package.json, lockfile, bundler, test, lint, or CI. Do NOT run npm/build/test.
-Run by opening src/index.html in a modern browser. Verify manually (no test suite).
+## No npm/build/CI; tools/ holds zero-dependency scripts only
+No package.json, lockfile, bundler, npm test runner, npm linter, or CI. Do NOT
+run npm/build/test. Exception (ADR-0018): dependency-free helper scripts under
+tools/ (bash/coreutils/python stdlib only) and the manual verification page
+under tools/verify/ - they install nothing. Run by opening src/index.html in a
+modern browser, or `python3 -m http.server -d src` (a real origin; file://
+breaks pushState/localStorage semantics). Verify manually with
+tools/verify/index.html - still no automated test suite.
 
 ## Source of truth = code, not README
 README is outdated. Real entrypoint is src/index.html -> `new BingoApp()` + `new
