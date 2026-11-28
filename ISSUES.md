@@ -27,7 +27,11 @@ Options: `force_disclaimer ?? this.DISCLAIMER_FORCE_READ` (or an explicit
   point of the forced disclaimer.
 
 ### Stored board validation is too shallow vs how the layout is trusted - src/app.js:224, 112
-`get_local_board()` only checks `Array.isArray(data.board)` and
+**RESOLVED (ADR-0020):** `#is_valid_board_data()` now requires an in-range
+integer layout, `board.length === layout * layout` and `{text, checked}` cells;
+anything else logs and regenerates. Chosen over clamp/repair per ADR-0020.
+
+Original finding: `get_local_board()` only checked `Array.isArray(data.board)` and
 `Number.isInteger(data.layout)`. It does not check the AGENTS-sanctioned layout
 range (4-7), that `board.length === layout * layout`, or the cell shape
 (`{text, checked}`). The constructor then does `this.layout = this.board.layout`

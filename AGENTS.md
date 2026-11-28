@@ -41,7 +41,9 @@ each are recorded in ADR.md.
   input_points or POINT_LIST_DEFAULT must NOT alter already-generated boards;
   do not "optimize" storage to point indices.
 - A saved board's layout wins over the constructor arg; layout only shapes a
-  newly generated board.
+  newly generated board. Stowed data must be in range and well-shaped to win;
+  out-of-range/corrupt stored boards are discarded and regenerated (ADR-0020),
+  never repaired.
 - The ?board=<hex> URL mirroring is intentional (survives reloads, shareable
   boards) and stays minimal: query only, never path or hash.
 - The forced disclaimer is once per browser (meeting-bingo:disclaimer), shared
@@ -89,8 +91,9 @@ attr or the browser blocks it:
 
 ## State / persistence
 Board lives in localStorage under `meeting-bingo:<seed>` (saved board data is
-validated on load; legacy un-prefixed `<seed>`/`disclaimer` keys are migrated),
-mirrored to URL ?board=<hex>.
+strictly validated on load - in-range layout, layout*layout well-formed cells;
+invalid data regenerates; legacy un-prefixed `<seed>`/`disclaimer` keys are
+migrated), mirrored to URL ?board=<hex>.
 Boards carry a `last_modified` timestamp (stamped on every save); on startup
 BingoApp reaps all `meeting-bingo:<seed>` keys older than reap_after_days
 (default 30; boards with missing/unparseable timestamps are reaped too).

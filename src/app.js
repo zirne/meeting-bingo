@@ -251,7 +251,7 @@ class BingoApp {
         }
         try {
             const data = JSON.parse(raw)
-            if (!data || !Array.isArray(data.board) || !Number.isInteger(data.layout)) {
+            if (!this.#is_valid_board_data(data)) {
                 this.log('Stored board data was malformed, generating a new board')
                 return null
             }
@@ -265,6 +265,20 @@ class BingoApp {
             this.log('Stored board data was unreadable, generating a new board')
             return null
         }
+    }
+
+    #is_valid_board_data(data) {
+        if (!data || !Array.isArray(data.board) || !Number.isInteger(data.layout)) {
+            return false
+        }
+        if (data.layout < this.LAYOUT_MIN || data.layout > this.LAYOUT_MAX) {
+            return false
+        }
+        if (data.board.length !== data.layout * data.layout) {
+            return false
+        }
+        return data.board.every(
+            (cell) => cell && typeof cell.text === 'string' && typeof cell.checked === 'boolean')
     }
 
     set_local_board() {

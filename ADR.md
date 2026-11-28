@@ -41,6 +41,7 @@ the same arguments.
 | 0017 | Four docs, four jobs: AGENTS, ROADMAP, ISSUES, ADR | Draft |
 | 0018 | Tooling is zero-dependency scripts under tools/ | Accepted |
 | 0019 | App degrades to non-persistent mode when localStorage is blocked | Accepted |
+| 0020 | Stored board data is strictly validated; invalid boards regenerate | Accepted |
 
 ## Template
 
@@ -598,3 +599,37 @@ is self-cleaning and harmlessly reaped if cleanup fails.
 
 Evidence: src/app.js #probe_storage()/storage_ok guards; src/style.css
 .bingo-notice-warning.
+
+## ADR-0020: Stored board data is strictly validated; invalid boards regenerate
+
+Date: 2026-11-28   Status: Accepted
+
+Context: AGENTS claimed "saved board data is validated on load", but the check
+only verified `Array.isArray(board)` and `Number.isInteger(layout)`. A
+hand-edited or corrupt entry (`layout: 100`, a board shorter than its layout)
+then made `render()` hang on 10 000 cells or `check_rows()` stride
+logic report a win from a single checked cell (ISSUES.md).
+
+Decision: `#is_valid_board_data()` requires an in-range integer layout
+(LAYOUT_MIN..LAYOUT_MAX, ADR-0015's 4-7), `board.length === layout * layout`,
+and every cell to be `{text: string, checked: boolean}`. Anything else is
+logged and discarded; a fresh board is generated for that seed.
+
+Alternatives:
+- Clamp/repair the stored layout, pad/truncate the cell list. Pros: honours
+  "a saved board's layout wins" even for out-of-range entries. Cons: more
+  states to reason about, and silently rewriting the shape (and hence the
+  content) of someone's saved board contradicts ADR-0008's promise that stored
+  boards are what they are.
+- Also validate `won`/`last_modified`/`board_id` here. Cons: reaping already
+  handles bad timestamps (ADR-0011); more checks for no reachable failure.
+
+Consequences: "a saved board's layout wins" (ADR-0009) now means *within the
+sanctioned range and shape*; hand-edited out-of-range boards are unsupported
+and regenerate instead of being repaired. Ragged/poisoned boards can no longer
+reach render or the win check - the false-win-from-ragged-boards class dies
+with the malformed-data path. Stored data that any app version wrote always
+passes, so no migration is needed.
+
+Evidence: AGENTS.md "State / persistence"; ADR-0009, ADR-0015;
+src/app.js #is_valid_board_data().
