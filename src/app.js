@@ -67,7 +67,6 @@ class BingoApp {
     ]
     DISCLAIMER_FORCE_READ = true
     STORAGE_PREFIX = 'meeting-bingo'
-    BOARD_VERSION = 1
     
     constructor(input_points=null, parent_element=null, layout=null, debug=null, seed=null, win_callback=null, disclaimer_content=null, force_disclaimer=null) {
         this.debug_enabled = debug || false
@@ -220,10 +219,6 @@ class BingoApp {
                 this.log('Stored board data was malformed, generating a new board')
                 return null
             }
-            if (data.version !== this.BOARD_VERSION) {
-                this.debug('Stored board data version mismatch, migrating to version ' + this.BOARD_VERSION)
-                data.version = this.BOARD_VERSION
-            }
             if (legacy) {
                 this.debug('Migrating board from legacy un-prefixed storage key')
                 window.localStorage.setItem(key, JSON.stringify(data))
@@ -361,7 +356,6 @@ class BingoApp {
             });
         }
         let data = {
-            'version': this.BOARD_VERSION,
             'board_id': this.seed,
             'layout': this.layout,
             'board': board_data,
