@@ -12,6 +12,10 @@ the same arguments.
   mark the old one `Superseded by ADR-00NN`.
 - Statuses: `Draft` (still being refined), `Proposed` (under discussion, not binding), `Accepted` (binding),
   `Superseded by ADR-00MM` (kept for history).
+- **Only humans set a status to `Accepted`.** Agents create and maintain records
+  but open them as `Proposed` (or `Draft` while still shaping), and never accept
+  or silently re-status a record - accepting a decision is a human call
+  (ADR-0023).
 - Open questions stay in ISSUES.md. A question becomes a record only once
   decided; until then it is not an ADR.
 - Backfilled records are dated when they were written down, with a note that the
@@ -44,6 +48,7 @@ the same arguments.
 | 0020 | Stored board data is strictly validated; invalid boards regenerate | Accepted |
 | 0021 | Point list must be able to fill the board; oversized layouts shrink | Accepted |
 | 0022 | URL board mirror uses replaceState; Back leaves the page | Accepted |
+| 0023 | ADR acceptance belongs to humans; agents open records Proposed | Proposed |
 
 ## Template
 
@@ -697,3 +702,33 @@ history entries. Undoing this re-enables the Back dead-zone.
 
 Evidence: AGENTS.md "?board=<hex> URL mirroring is intentional";
 ADR-0010 Consequences; src/app.js set_seed_to_url.
+
+## ADR-0023: ADR acceptance belongs to humans; agents open records Proposed
+
+Date: 2026-11-28   Status: Proposed
+
+Context: the ADR workflow (ADR-0017) makes agents the scribes: they append
+records as they change things. But a record's `Accepted` status reads as a
+ratification, and an agent marking its own change `Accepted` in the same commit
+that makes the change (as ADR-0018..0022 did) conflates "done, not yet
+reviewed" with "adopted as binding". Only a human can decide a decision is
+adopted.
+
+Decision: agents create and maintain records but open them as `Proposed` (or
+`Draft` while still being shaped) and NEVER set a status to `Accepted`, nor
+re-status an `Accepted` record's decision without explicit instruction.
+Acceptance is a human edit. ADR-0018..0022 are retroactively demoted so the
+file reflects unreviewed state; a human accepts them (or not) as a review pass.
+
+Alternatives:
+- Keep letting agents mark their own work Accepted. Pros: fewer steps, the log
+  already records the change. Cons: the status stops carrying meaning, and
+  "Design intent: do not break" bullets in AGENTS.md silently inherit the same
+  unreviewed stamp.
+- Drop statuses altogether. Cons: loses the distinction between "someone
+  sketched this" and "this is binding", which is exactly the distinction under
+  review.
+
+Consequences: freshly written ADRs always invite a human review pass before
+becoming binding; AGENTS.md carries the matching rule; the cost is a small extra
+human step (and the temptation to skip it, which this record names).

@@ -140,7 +140,8 @@ the query param (or clear localStorage).
 - Architecture/behaviour choices: append a record to ADR.md (append-only -
   supersede an old record, never rewrite it) and keep the Design intent bullets
   here as the short "do not break" list. Changing a choice means a new ADR plus
-  the matching bullet update.
+  the matching bullet update. Agents open records as Proposed and NEVER set a
+  status to Accepted - accepting a decision is a human call (ADR-0023).
 - Git identity: use the repo's existing git user (`git config user.name/email`);
   never set/assume another identity. A placeholder config misattributed a batch
   of commits in 3.0.0 and had to be rewritten + force-pushed.
