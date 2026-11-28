@@ -11,7 +11,7 @@ Run by opening src/index.html in a modern browser. Verify manually (no test suit
 
 ## Source of truth = code, not README
 README is outdated. Real entrypoint is src/index.html -> `new BingoApp()` + `new
-Menu()`. BingoApp's constructor (src/app.js:70) is POSITIONAL and these args are
+Menu(app)`. BingoApp's constructor (src/app.js:70) is POSITIONAL and these args are
 the customization hooks (points, element, layout, debug, seed, win_callback,
 disclaimer content/force):
 
