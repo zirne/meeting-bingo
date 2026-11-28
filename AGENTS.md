@@ -39,6 +39,10 @@ accident.
   boards) and stays minimal: query only, never path or hash.
 - The forced disclaimer is once per browser (meeting-bingo:disclaimer), shared
   across all boards - intended.
+- BingoApp never depends on Menu. Menu is an optional convenience layer used on
+  standalone self-hosted sites (the variations pattern); the bingo core must
+  stay usable and silent on third-party sites that have their own UI, without
+  interfering with it.
 
 ## Layout
 - src/app.js  -> BingoApp core: gen, persistence, render, win, dialogs.
