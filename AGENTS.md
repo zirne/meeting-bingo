@@ -52,6 +52,8 @@ accident.
 - variations/<site>/ -> the integration example: its own index.html + Menu that
   pass custom points/disclaimer/win_callback to BingoApp. NOT self-contained:
   index.html references app.js + style.css that must be copied in from src/.
+  Those copies are gitignored on purpose (local test convenience, no stored
+  duplicates) - refresh them from src/ when testing, and prefer changing src/.
 - tools/checksummer -> prints sha256-... SRI for a CDN url.
 
 ## Integration model (the headliner)
@@ -76,6 +78,10 @@ mirrored to URL ?board=<hex>.
 the query param (or clear localStorage).
 
 ## Conventions / gotchas
+- Respect .gitignore: ignored files exist locally for a reason (see variations
+  copies above). Never force-add them, never assume a local copy matches its
+  src/ source (refresh instead), and prefer fixing the tracked source over the
+  ignored copies.
 - ES2022 (class fields, #private). Modern browsers only; no transpile.
 - Keep all user-facing strings/dialogs in Swedish.
 - Board = layout*layout cells; layout clamped 4-7 (default 5). Win = full row OR
