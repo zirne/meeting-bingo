@@ -4,7 +4,11 @@ This is a bingo board app in Javascript and CSS. It's pretty simple and you coul
 Live demo can be found at [avgaalla.nu](https://avgaalla.nu)
 
 # Running locally
-Open [src/index.html](./src/index.html) in a modern browser. No build step and no backend; all dependencies load from CDN.
+Open [src/index.html](./src/index.html) in a modern browser, or serve it from a real origin (recommended - `file://` breaks the app's pushState/localStorage origin semantics):
+
+    python3 -m http.server -d src
+
+No build step and no backend; all dependencies load from CDN.
 
 # Deployment
 Deploy by placing the files from [src/](./src) into a directory served by a web server.
@@ -48,7 +52,15 @@ jQuery UI (https://jqueryui.com/) - required (dialogs)
 
 confetti-js (https://www.npmjs.com/package/confetti-js) - optional, win celebration only
 
-Bootstrap 3 (https://getbootstrap.com/) - only used by the standalone page layout, not required for integration
+Bootstrap 5 (https://getbootstrap.com/) - only used by the standalone page layout, not required for integration
+
+# Tooling
+No build step. [tools/](./tools) holds dependency-free helper scripts:
+
+- `tools/checksummer <url>` - print the SRI hash for a CDN url.
+- `tools/check-sri` - re-download every pinned CDN url and verify its integrity hash.
+- `tools/sync-variations` - refresh (or `--check`) the gitignored `app.js`/`style.css` copies in `variations/<site>/` from `src/`.
+- `tools/bump-version <X.Y.Z>` - set `app_version` in `src/app.js`, warn on branch mismatch.
 
 # Roadmap
 Ideas and planned work are tracked in [ROADMAP.md](./ROADMAP.md).
