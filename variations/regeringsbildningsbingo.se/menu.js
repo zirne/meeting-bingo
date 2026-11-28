@@ -45,7 +45,7 @@ class Menu {
         }
 
         let diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
-        $('#bingo-container').append(diag);
+        $(app.parent_element).append(diag);
 
         $( function () {
             $("#dialog").dialog({

@@ -438,7 +438,7 @@ class BingoApp {
         }
 
         let diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
-        $('#bingo-container').append(diag);
+        $(this.parent_element).append(diag);
 
         $( function () {
             $("#dialog").dialog({
