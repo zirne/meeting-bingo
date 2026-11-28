@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>meeting-bingo - verification harness</title>
-        <!-- Dependency tags mirror src/index.html (ADR-0002); tools/check-sri covers this page too -->
+        <!-- Dependency tags mirror src/index.html (ADR-0008); tools/check-sri covers this page too -->
         <!-- jQuery -->
         <script src="https://code.jquery.com/jquery-4.1.0.min.js"
             integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
@@ -35,7 +35,7 @@
     <body>
         <h1>meeting-bingo verification harness</h1>
         <p>
-            Manual, dependency-free checks against <code>../../src/app.js</code> (ADR-0018).
+            Manual, dependency-free checks against <code>../../src/app.js</code> (ADR-0009).
             Run it from a real origin, not <code>file://</code>: in the repo root run
             <code>python3 -m http.server</code> and open
             <code>http://localhost:8000/tools/verify/</code>.

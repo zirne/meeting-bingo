@@ -1,4 +1,4 @@
-/* Manual verification harness for the meeting-bingo core (ADR-0018).
+/* Manual verification harness for the meeting-bingo core (ADR-0009).
    Drives src/app.js in a real browser and reports PASS/FAIL/INFO per check.
    No test framework, no dependencies beyond the ones the app itself uses.
    Answers the "Needs browser verification" list in ISSUES.md: run against a
@@ -40,7 +40,7 @@ function clear_test_boards() {
         .forEach((key) => window.localStorage.removeItem(key));
 }
 
-// Constructing an app is history-neutral (ADR-0022: replaceState only)
+// Constructing an app is history-neutral (ADR-0020: replaceState only)
 function construct(label, ...args) {
     const history_before = window.history.length;
     const app = new BingoApp(...args);
@@ -120,7 +120,7 @@ async function run_all() {
        $('#bingo-container .bingo-cell.bingo-highlight').length === 5,
        `highlighted: ${$('#bingo-container .bingo-cell.bingo-highlight').length}`);
 
-    // 6: strict validation (ADR-0020)
+    // 6: strict validation (ADR-0022)
     window.localStorage.setItem(board_key,
         JSON.stringify({ board: [1], layout: 12, won: false, last_modified: Date.now() }));
     construct('6', null, '#bingo-container', 5, true, TEST_SEED);
@@ -143,7 +143,7 @@ async function run_all() {
     info('9b. ResizeObserver feedback loop (ISSUES q3)',
          'manual: resize the browser window and watch the board - text size should settle, never oscillate');
 
-    // 7: too few points (ADR-0021)
+    // 7: too few points (ADR-0013)
     strip_board_param();
     clear_test_boards();
     construct('7', ['a', 'b', 'c', 'd']);
@@ -151,7 +151,7 @@ async function run_all() {
        $('#bingo-container .bingo-notice-error').length === 1 && cell_count() === 0,
        `notices: ${$('#bingo-container .bingo-notice-error').length}, cells: ${cell_count()}`);
 
-    // 8: oversized layout shrinks (ADR-0021)
+    // 8: oversized layout shrinks (ADR-0013)
     strip_board_param();
     clear_test_boards();
     const app8 = construct('8', Array.from({ length: 26 }, (_, i) => 'punkt ' + i), '#bingo-container', 7);

@@ -7,7 +7,7 @@ site however the user prefers. No backend; all deps load from CDN. Hold this
 
 ## No npm/build/CI; tools/ holds zero-dependency scripts only
 No package.json, lockfile, bundler, npm test runner, npm linter, or CI. Do NOT
-run npm/build/test. Exception (ADR-0018): dependency-free helper scripts under
+run npm/build/test. Exception (ADR-0009): dependency-free helper scripts under
 tools/ (bash/coreutils/python stdlib only) and the manual verification page
 under tools/verify/ - they install nothing. Run by opening src/index.html in a
 modern browser, or `python3 -m http.server -d src` (a real origin; file://
@@ -43,11 +43,11 @@ each are recorded in ADR.md.
   do not "optimize" storage to point indices.
 - A saved board's layout wins over the constructor arg; layout only shapes a
   newly generated board. Stored data must be in range and well-shaped to win;
-  out-of-range/corrupt stored boards are discarded and regenerated (ADR-0020),
+  out-of-range/corrupt stored boards are discarded and regenerated (ADR-0022),
   never repaired.
 - The ?board=<hex> URL mirroring is intentional (survives reloads, shareable
   boards) and stays minimal: query only, never path or hash. It rewrites via
-  replaceState, never pushState - Back must leave the page (ADR-0022).
+  replaceState, never pushState - Back must leave the page (ADR-0020).
 - The forced disclaimer is once per browser (meeting-bingo:disclaimer), shared
   across all boards - intended.
 - When localStorage is blocked, the app runs on purpose: non-persistent mode
@@ -135,7 +135,7 @@ the query param (or clear localStorage).
 - Guard/validate at the public boundary (constructor args, stored board data),
   then trust the values internally.
 - Board = layout*layout cells; layout clamped 4-7 (default 5), and a generated
-  layout shrinks to what the point list can fill (ADR-0021). Win = full row OR
+  layout shrinks to what the point list can fill (ADR-0013). Win = full row OR
   column only, no diagonals (check_rows()/check_cols()).
 - Git: default branch master; NEVER commit directly to master/main - ask the
   user to create a branch first. Active work lives on a version branch (e.g.
@@ -152,7 +152,7 @@ the query param (or clear localStorage).
   supersede an old record, never rewrite it) and keep the Design intent bullets
   here as the short "do not break" list. Changing a choice means a new ADR plus
   the matching bullet update. Agents open records as Proposed and NEVER set a
-  status to Accepted - accepting a decision is a human call (ADR-0023).
+  status to Accepted - accepting a decision is a human call (ADR-0001).
 - Git identity: use the repo's existing git user (`git config user.name/email`);
   never set/assume another identity. A placeholder config misattributed a batch
   of commits in 3.0.0 and had to be rewritten + force-pushed.

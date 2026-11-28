@@ -29,9 +29,9 @@ Options: `force_disclaimer ?? this.DISCLAIMER_FORCE_READ` (or an explicit
   point of the forced disclaimer.
 
 ### Stored board validation is too shallow vs how the layout is trusted - src/app.js:224, 112
-**RESOLVED (ADR-0020):** `#is_valid_board_data()` now requires an in-range
+**RESOLVED (ADR-0022):** `#is_valid_board_data()` now requires an in-range
 integer layout, `board.length === layout * layout` and `{text, checked}` cells;
-anything else logs and regenerates. Chosen over clamp/repair per ADR-0020.
+anything else logs and regenerates. Chosen over clamp/repair per ADR-0022.
 
 Original finding: `get_local_board()` only checked `Array.isArray(data.board)` and
 `Number.isInteger(data.layout)`. It does not check the AGENTS-sanctioned layout
@@ -52,9 +52,9 @@ Options:
   user's board shape).
 
 ### Point list shorter than the board: TypeError, and false wins - src/app.js:377, 282, 187
-**RESOLVED (ADR-0021):** generation-time guards - too few points for the
+**RESOLVED (ADR-0013):** generation-time guards - too few points for the
 smallest board shows an error notice instead of a board; oversized layouts
-shrink to `floor(sqrt(points.length))`. Combined with ADR-0020, ragged boards
+shrink to `floor(sqrt(points.length))`. Combined with ADR-0022, ragged boards
 can no longer reach render or the win check.
 
 Original finding: `generate_board()` sliced `points.slice(0, this.layout * this.layout)` with no
@@ -133,8 +133,8 @@ the close-the-tab contract and make the dialog honest about it?
   cons - still a half-measure that a subsequent click undoes.
 
 ### History entries per page load - src/app.js:401-408
-**RESOLVED (ADR-0022):** the mirror now uses `replaceState`; Back leaves the
-page. Chosen over pushState+popstate per ADR-0022 (nav links' `href="#"` hash
+**RESOLVED (ADR-0020):** the mirror now uses `replaceState`; Back leaves the
+page. Chosen over pushState+popstate per ADR-0020 (nav links' `href="#"` hash
 churn is still open).
 
 Original finding: `set_seed_to_url()` uses `pushState`, so the constructor's mirror push adds a
@@ -243,7 +243,7 @@ occasional near-miss fitting).
 
 ## Needs browser verification
 
-`tools/verify/index.html` now automates much of this (ADR-0018): run
+`tools/verify/index.html` now automates much of this (ADR-0009): run
 `python3 -m http.server` in the repo root and open `/tools/verify/`. Results
 below recorded 2026-11-28 on the 3.2.1 branch (headless Chrome 158).
 
