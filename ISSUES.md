@@ -1,0 +1,224 @@
+# Issues
+
+Known and suspected problems from the 3.2.1 code review. No fixes have been made
+yet; most entries are blocked on a design decision. Per AGENTS.md: settle the
+intended behaviour first, then fix - and weigh the listed options' pros/cons.
+
+Line numbers refer to `src/` at the tip of the `3.2.1` branch. The gitignored
+`variations/*/app.js` and `variations/*/style.css` are **not** in sync with
+`src/` (see "Process / tooling" at the bottom) - never use them as a reference.
+
+## Crash and broken-hook class
+
+### `force_disclaimer` cannot be turned off - src/app.js:86
+`this.force_disclaimer = force_disclaimer || this.DISCLAIMER_FORCE_READ` turns
+any falsy argument (including an explicit `false`) into `true`. The documented
+integration hook is therefore dead: no host can opt out of the disclaimer.
+
+Design question: is "the disclaimer is unavoidable" the intent, or should hosts
+be able to disable it? (Related to the "forced disclaimer is once per browser,
+shared across all boards" entry in AGENTS.md, which is about *frequency*, not
+about whether it can be disabled at all.)
+
+Options: `force_disclaimer ?? this.DISCLAIMER_FORCE_READ` (or an explicit
+`typeof force_disclaimer === 'boolean'` check).
+- Pros: hook works as documented, one-line change, no storage/board migration.
+- Cons: gives hosts a way to strip the humour framing, which may itself be the
+  point of the forced disclaimer.
+
+### Stored board validation is too shallow vs how the layout is trusted - src/app.js:224, 112
+`get_local_board()` only checks `Array.isArray(data.board)` and
+`Number.isInteger(data.layout)`. It does not check the AGENTS-sanctioned layout
+range (4-7), that `board.length === layout * layout`, or the cell shape
+(`{text, checked}`). The constructor then does `this.layout = this.board.layout`
+(src/app.js:112), and `render()` loops `layout * layout` cells
+(src/app.js:270-288), so a hand-edited or corrupt entry (`layout: 100` -> 10 000
+cells; `layout: 0`/`-1`; a `board` shorter than the layout) hangs, renders an
+empty board, or throws. AGENTS.md states saved board data is validated on load,
+so this is also a non-conformity.
+
+Options:
+- Strict validation, reject and regenerate (pros: simple, matches the existing
+  malformed-data path, hard to get wrong; cons: an out-of-range stored board is
+  silently recreated, which contradicts "a saved board's layout wins").
+- Clamp/repair the stored layout and truncate/pad the cell list (pros: honours
+  "stored layout wins"; cons: more states to reason about, silently rewrites the
+  user's board shape).
+
+### Point list shorter than the board: TypeError, and false wins - src/app.js:377, 282, 187
+`generate_board()` slices `points.slice(0, this.layout * this.layout)` with no
+guard. With fewer points than cells, `render()` reads `square.text` of
+`undefined` and throws. Related: `check_rows()` (src/app.js:187-193) strides by
+`this.board.layout` over whatever array it gets, so a ragged board yields short
+trailing chunks and `[].every`-style logic reports a win from a *single* checked
+cell (verified in simulation: 26 cells, layout 5, last cell checked -> win).
+
+Only reachable through custom point lists: the builtin list has 56 prompts
+(enough for 7x7 = 49) and the bundled variation has 37 (safe at 5x5, would break
+if its layout were raised).
+
+Options:
+- Guard at construction: refuse a layout the point list cannot fill, or shrink
+  the layout to `floor(sqrt(points.length))`, and/or show a notice instead of a
+  board. (pros: never crashes, boards are always complete; cons: overrides the
+  integrator's chosen layout and changes which prompts a given seed yields.)
+- Fix `check_rows()` to require `chunk.length === layout`. (pros: cheap, removes
+  the false win on already-saved ragged boards; cons: treats the symptom, the
+  short board still renders badly.)
+
+## Behaviour that needs an intent decision
+
+### Win celebration: placement, stacking, lifecycle - src/app.js:154-172
+The `#rain` canvas is appended to `document.body` (a global append, against the
+"dialogs and UI live inside `parent_element`, do not interfere with the host
+page" intent) and styled `z-index: -1`. Bootstrap 5 paints an opaque `body`
+background and the board cells are opaque white, so the confetti is plausibly
+painted *behind* the page and mostly invisible - see "Needs browser
+verification". It is also never stopped or removed: the canvas keeps animating
+after the win (and after unchecking the winning square), and reloads re-add it
+because `won` persists in storage.
+
+Design questions: should the celebration be scoped to `parent_element`, painted
+above the board, and torn down when the winning state ends (or on reset)?
+Options: canvas inside `wrapper` with a normal z-index and removal in
+`render()`/`evaluate_state()` (pros: contained, no runaway animation, plays well
+with third-party hosts; cons: confetti is visually smaller/behind cells, needs a
+browser check to look right).
+
+### "Delete my data" link does not delete - src/app.js:456-461
+The Kakor dialog's link removes the `meeting-bingo:*` keys but leaves the
+in-memory board and the rendered board intact, so the next click on any square
+re-saves the board; there is no re-render and no feedback. The dialog text
+promises "click this and close the tab", i.e. it may be intentional.
+
+Design question: real reset (regenerate + re-render + strip the query), or keep
+the close-the-tab contract and make the dialog honest about it?
+- Real reset: pros - does what it says; cons - destroys progress with one misclick
+  in a text-only dialog, needs a confirm step to be safe.
+- Clarify wording only: pros - one string change, no new destructive path;
+  cons - still a half-measure that a subsequent click undoes.
+
+### History entries per page load - src/app.js:401-408
+`set_seed_to_url()` uses `pushState`, so the constructor's mirror push adds a
+history entry on every load; there is no `popstate` handler, so Back/Forward step
+through no-op states instead of leaving the page (and nav links use `href="#"`,
+adding hash churn).
+
+Design question: is Back-through-board-URLs a feature? If not, `replaceState` is
+the smaller, more predictable behaviour (pros: no history pollution, Back leaves
+the page; cons: loses any "back to the previous board" workflow - which the
+single-seed-per-page model does not really support today anyway).
+
+### Seed validation and URL sharing - src/app.js:410-413, 415-417
+- `validate_seed()` uses `/^[\da-f]*$/`, which rejects uppercase hex: a shared
+  `?board=AB12` link silently produces a brand new board (and rewrites the URL).
+- The `*` quantifier accepts the empty string, rescued only by the separate
+  `this.seed !== ''` check; `+` would express it directly.
+- `Math.random().toString(16).split(".")[1]` can be short, and leading zeros make
+  different seeds map to the same PRNG seed (`parseInt("0a", 16) ===
+  parseInt("a", 16)`), so distinct URLs can yield identical boards.
+
+Options: lowercase the seed on input and use `+`. Pros: fewer silent surprises,
+no storage migration needed. Cons: uppercase links shared before the fix were
+already regenerated - nothing to migrate, but the change is cosmetic enough that
+it can be mistaken for a no-op.
+
+### `won` flag bookkeeping - src/app.js:112-118, 142-148, 173-177
+`board.won` stays `true` in storage once a board has won, so reloading a finished
+board replays the confetti but skips `win_callback()`/the win dialog.
+`evaluate_state()` sets `won = false` in memory only, without saving.
+
+Design question: is "win dialog once per board" intended? If yes, document it in
+AGENTS.md; if no, clear `won` when the state stops being winning and save it.
+
+### Disclaimer flag is set on display, not on acknowledgement - src/app.js:135-139
+`DISCLAIMER_FORCE_READ = true` implies the user must acknowledge, but the flag is
+written immediately when the dialog is shown: reload without clicking OK and the
+disclaimer never returns.
+
+Design question: "force seen once" (current) or "force acknowledged"?
+- Acknowledge on OK: pros - matches the name, guarantees the user dismissed it;
+  cons - needs an OK-handler hook through `dialogue_helper`, and a user who
+  closes the tab mid-dialog sees it again every time.
+
+## Conformity with AGENTS.md
+
+### Magic numbers in the core
+The no-magic-numbers rule asks for named class fields. Still inline:
+`4`/`7` in the layout clamp (src/app.js:84 - the untracked variation copy
+already introduces `LAYOUT_MIN`/`LAYOUT_MAX`), the `500` win delay
+(src/app.js:178), `fit_text`'s `22` ceiling and `0.5` step (src/app.js:318-338;
+`minFontSize` is named but the others are not), and `window.innerHeight / 2`
+(src/app.js:472). Pros: conforms, one place to tune. Cons: touches lines the
+untracked copy also touches, so expect merge noise.
+
+### Swedish strings / accessibility - src/index.html:37, variations/regeringsbildningsbingo.se/index.html:37
+`<span class="sr-only">Toggle navigation</span>` is English on a `lang="sv"` page
+(AGENTS: keep user-facing strings in Swedish), and Bootstrap 5 renamed
+`sr-only` to `visually-hidden`, so the navbar toggler currently has no accessible
+name at all. Low-risk fix.
+
+### Menu dialog duplication - variations/regeringsbildningsbingo.se/menu.js:42-66
+`src/menu.js` was deliberately converted to delegate to
+`app.dialogue_helper()` (commit `f4aa0ee`), but the variation's `Menu` carries a
+near-copy of it (including the fixed `id="dialog"` singleton assumption) and
+silently swallows destroy errors instead of logging in debug mode.
+
+Design question: is the variation meant to demo "bring your own dialogs", or is
+this drift? Delegation keeps it thin and consistent; duplication keeps the demo
+self-contained but invites divergence.
+
+### Housekeeping
+- `app_version = '3.2.0'` (src/app.js:76) on the `3.2.1` branch: shown in the Om
+  dialog title and every console log line.
+- README.md:51 still says "Bootstrap 3" while both pages load Bootstrap 5.3.9.
+  README is declared non-authoritative, and the "Bootstrap 3's font stack"
+  comment in src/style.css:10 is intentional; only the README line is stale.
+- `POINT_LIST_DEFAULT` and `DISCLAIMER_CONTENT_ELEMENTS_DEFAULT` are instance
+  class fields, so a 56-entry array plus five jQuery elements are rebuilt per
+  instance (harmless with the singleton-per-page model, noting it only because
+  it looks like a bug).
+- Missing semicolons after some class fields (src/app.js:61-71) - style only.
+
+## Performance and text fitting
+
+`toggle_square()` does a full `render()` every click (src/app.js:343-352), which
+rebuilds all cells, re-runs `fit_text()` (up to ~31 passes, each with synchronous
+`offsetHeight`/`clientHeight` reads over every cell) and reconnects a
+`ResizeObserver`. At 7x7 on a low-end tablet this can visibly stutter.
+
+`fit_text()` (src/app.js:314-341) also measures an inline `<span>` (browser
+dependent) and compares against `clientHeight`/`clientWidth`, which include the
+cell's `4px 6px` padding, so text can sit inside the padding and the fit check is
+approximate.
+
+Options: re-fit only on wrapper resize (already the case) and toggle classes
+instead of re-rendering; cache the fitted size per (wrapper width, layout); or
+leave as is (pros: simple, produces correct final sizes; cons: click jank,
+occasional near-miss fitting).
+
+## Needs browser verification
+
+Nothing here is confirmed by execution; there is no test tooling.
+1. Is the win confetti actually visible, given canvas `z-index: -1` under
+   Bootstrap 5's opaque `body` background and behind opaque white cells?
+   (src/app.js:154-161)
+2. Do the jQuery UI dialogs work with jQuery 4.1.0 + jQuery UI 1.14.1 as pinned?
+   The SRI hashes verify, compatibility does not.
+3. Does `fit_text()` ever leave text clipped/overlapping grid lines, and does the
+   `ResizeObserver` -> `fit_text` loop ever feedback-loop? (src/app.js:302-309)
+4. Is there measurable lag when toggling cells on a 7x7 board?
+
+## Process / tooling
+
+- `variations/*/app.js` and `variations/*/style.css` are gitignored copies and
+  are currently *ahead of* `src/`: they contain an untracked WIP set (`LAYOUT_MIN`
+  /`LAYOUT_MAX`, a `#probe_storage()`/`storage_ok` path for localStorage being
+  blocked plus a warning banner, a strict `#is_valid_board_data()`, a too-few-points
+  notice with layout shrinking, `#render_notice()` and `.bingo-notice*` CSS,
+  `pushState` -> `replaceState`, a `storage_ok` guard in `cookies()`). Treat them
+  as stale drafts: refresh them from `src/`, never copy changes back, and fix the
+  tracked source.
+- Tooling note for later: a small script that copies `src/app.js` and
+  `src/style.css` into `variations/<site>/` (and ideally reports drift) would
+  remove the main way this repo can lose work.
