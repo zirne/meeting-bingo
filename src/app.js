@@ -76,7 +76,7 @@ class BingoApp {
 
         this.win_callback = typeof win_callback === 'function' ? win_callback : () => this.#default_win_callback();
 
-        this.points = input_points || this.POINT_LIST_DEFAULT;  // Load explicitly set points, then globally declared "point_list", then builtin "point_list_default", whichever exists first and is not null/undefined
+        this.points = input_points || this.POINT_LIST_DEFAULT;  // Load explicitly set points, else the builtin list
         this.parent_element = parent_element || '#bingo-container';
         this.layout = (Number.isInteger(layout) && layout >= 4 && layout <= 7) ? layout : this.LAYOUT_DEFAULT;  // Defaults to 5 if not reasonable
 
@@ -112,21 +112,6 @@ class BingoApp {
 
         // Handle mandatory disclaimer
         this.#view_disclaimer_if_necessary()
-    }
-
-    #load_points_in_order(inp) {
-        if (Array.isArray(inp) && inp.length > 0) {
-            this.debug('Loaded points from provided input')
-            return inp
-        }
-        try {
-            if (Array.isArray(point_list) && point_list.length > 0) {
-                return [...point_list];
-            }
-        } catch (e) {
-            // Expected: point_list does not exist yet, ignore and continue
-        }
-        return this.POINT_LIST_DEFAULT
     }
 
     #view_disclaimer_if_necessary() {
@@ -205,7 +190,12 @@ class BingoApp {
 
     get_local_board() {
         this.debug('Getting state from local storage')
-        return JSON.parse(window.localStorage.getItem(this.seed))
+        try {
+            return JSON.parse(window.localStorage.getItem(this.seed))
+        } catch (e) {
+            this.log('Stored board data was unreadable, generating a new board')
+            return null
+        }
     }
 
     set_local_board() {
@@ -219,6 +209,8 @@ class BingoApp {
 
         const layout = this.board.layout;
         const totalCells = layout * layout;
+
+        const focused_index = document.activeElement?.closest('.bingo-cell')?.dataset?.bingoSquareIndex ?? null;
 
         let wrapper = $('<div>', {
             'class': 'bingo-embed-wrapper',
@@ -234,7 +226,16 @@ class BingoApp {
             let cell = $('<div>', {
                 'data-bingo-square-index': index,
                 'class': 'bingo-cell',
-                'click': this.toggle_square.bind(this)
+                'role': 'button',
+                'tabindex': '0',
+                'aria-pressed': String(square.checked),
+                'click': this.toggle_square.bind(this),
+                'keydown': (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        this.toggle_square(event);
+                    }
+                }
             }).append($('<span>').text(square.text));
 
 
@@ -247,6 +248,11 @@ class BingoApp {
 
         wrapper.append(board);
         root_element.empty().append(wrapper);
+
+        if (focused_index !== null) {
+            const refocus = wrapper.find(`[data-bingo-square-index="${focused_index}"]`);
+            if (refocus.length) refocus[0].focus();
+        }
 
         // Fit text immediately and re-fit whenever the unknown parent div changes size
         this.fit_text(wrapper);
@@ -288,25 +294,6 @@ class BingoApp {
             fontSize -= 0.5;
             cells.css('font-size', fontSize + 'px');
         }
-    }
-
-    render_old() {
-        this.debug('Rendering board')
-        let root_element = $(this.parent_element)
-        root_element.addClass('row')
-        let table = $('<table>', { 'class': 'bingo-table' })
-        for (let i = 0; i < this.board.layout; i++) {
-            let row = $('<tr>', { 'class': 'bingo-row' })
-            for (let j = 0; j < this.board.layout; j++) {
-                let cell = $('<td>', {'data-bingo-square-index': i * this.board.layout + j, 'class': 'bingo-cell', 'click': this.toggle_square.bind(this) }).append($('<div>', { 'class': 'bingo-cell-container' }).append($('<p>', { 'class': 'bingo-text' }).text(this.board.board[i * this.board.layout + j].text)))
-                if (this.board.board[i * this.board.layout + j].checked){ cell.addClass('bingo-highlight') }
-                row.append(cell)
-            }
-            table.append(row)
-        }
-        root_element.empty()
-        root_element.append(table)
-        this.debug('Finished render')
     }
 
     toggle_square(event) {
@@ -384,10 +371,6 @@ class BingoApp {
         return Math.random().toString(16).split(".")[1];
     }
 
-    seed_to_int(seed) {
-        return parseInt(seed, 16);
-    }
-
     log(msg) {
         console.log(this.app_name + ' v' + this.app_version + ': ' + msg)
     }
@@ -447,6 +430,13 @@ class BingoApp {
 
     dialogue_helper(title, content) {
         content.addClass("bingo-popup-container")
+
+        const stale_dialog = $("#dialog")
+        if (stale_dialog.length) {
+            try { stale_dialog.dialog("destroy") } catch (e) { this.debug('No dialog instance to destroy') }
+            stale_dialog.remove()
+        }
+
         let diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
         $('#bingo-container').append(diag);
 
@@ -458,7 +448,8 @@ class BingoApp {
                 buttons: {
                     OK: function () {
                         $(this).dialog("close");
-                        $("#dialogue").remove();
+                        $(this).dialog("destroy");
+                        $(this).remove();
                     }
                 },
             });

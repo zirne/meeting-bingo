@@ -38,6 +38,12 @@ class Menu {
     #dialogue(title, content) {
         content.addClass("bingo-popup-container")
 
+        const stale_dialog = $("#dialog")
+        if (stale_dialog.length) {
+            try { stale_dialog.dialog("destroy") } catch (e) {}
+            stale_dialog.remove()
+        }
+
         let diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
         $('#bingo-container').append(diag);
 
@@ -49,7 +55,8 @@ class Menu {
                 buttons: {
                     OK: function () {
                         $(this).dialog("close");
-                        $("#dialogue").remove();
+                        $(this).dialog("destroy");
+                        $(this).remove();
                     }
                 },
             });

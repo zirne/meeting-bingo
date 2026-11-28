@@ -28,8 +28,7 @@ Do NOT mimic `key=value` args in variations/*/index.html (e.g.
 - src/style.css -> grid via --grid-size custom prop (set by render()); CSS only.
 - variations/<site>/ -> the integration example: its own index.html + Menu that
   pass custom points/disclaimer/win_callback to BingoApp. NOT self-contained:
-  index.html references app.js + style.css that must be copied in from src/, and
-  its <script src> (menu-regering.js) does not match the tracked file (menu.js).
+  index.html references app.js + style.css that must be copied in from src/.
 - tools/checksummer -> prints sha256-... SRI for a CDN url.
 
 ## Integration model (the headliner)
@@ -52,9 +51,6 @@ the query param (or clear localStorage).
 ## Conventions / gotchas
 - ES2022 (class fields, #private). Modern browsers only; no transpile.
 - Keep all user-facing strings/dialogs in Swedish.
-- render_old(), #load_points_in_order(), and seed_to_int() are DEAD code (unused
-  in 3.0.0); live render path is render().
 - Board = layout*layout cells; layout clamped 4-7 (default 5). Win = full row OR
   column only, no diagonals (check_rows()/check_cols()).
-- Dialog bug: OK handlers call $("#dialogue") but the element id is "dialog".
 - Git: default branch master; active work on branch 3.0.0; history uses PRs.

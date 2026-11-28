@@ -13,10 +13,6 @@
 	<!-- jQuery UI -->
         <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"
             integrity="sha256-lSjKY0/srUM9BE3dPm+c4fBo1dky2v27Gdjm2uoZaL0=" crossorigin="anonymous"></script>
-	<!-- Confetti.js -->
-	<script src="https://cdn.jsdelivr.net/gh/Agezao/confetti-js/dist/index.min.js"
-	    integrity="sha256-p6aQfSnK5puy5yn9xCIyBjJKv5FFMhVoHvJqT7ZGdZU=" crossorigin="anonymous"></script>
-	
 	<!-- CSS -->
 	<!-- jQuery UI -->
         <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.13.2/themes/black-tie/jquery-ui.css"
@@ -65,7 +61,7 @@
     <script src="https://cdn.jsdelivr.net/gh/Agezao/confetti-js/dist/index.min.js"
         integrity="sha256-p6aQfSnK5puy5yn9xCIyBjJKv5FFMhVoHvJqT7ZGdZU=" crossorigin="anonymous"></script>
     <script src="app.js"></script>
-    <script src="menu-regering.js"></script>
+    <script src="menu.js"></script>
     <script>
         points = [
             'Ida Gabrielsson berättar att Vänsterpartiet kräver ministerposter',
@@ -109,19 +105,19 @@
         $(document).ready(function () {
             menu = new Menu()
             app = new BingoApp(
-                points, 
-                parent_element=null, 
-                layout=5, 
-                debug=true,
-                seed=null,
-                win_callback= () => menu.win_callback(),
-                disclaimer_content=[
+                points,
+                null,
+                5,
+                true,
+                null,
+                () => menu.win_callback(),
+                [
                     $('<p>').text("Det här är HUMOR."),
                     $('<p>').text("Den här regeringsbildningen har nått något slags kulmen, och det här är ett sätt att få utlopp för vansinnet."),
                     $('<p>').text("Ett sätt att avreagera sig utan att alla andra får lida för det helt enkelt."),
                 ],
-                force_disclaimer=true
-            ); 
+                true
+            );
         })
     </script>
 </html>
