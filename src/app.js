@@ -91,9 +91,9 @@ class BingoApp {
 
         this.win_callback = typeof win_callback === 'function' ? win_callback : () => this.#default_win_callback();
 
-        this.points = input_points || this.POINT_LIST_DEFAULT;  // Load explicitly set points, else the builtin list
+        this.points = input_points || this.POINT_LIST_DEFAULT;
         this.parent_element = parent_element || '#bingo-container';
-        this.layout = (Number.isInteger(layout) && layout >= this.LAYOUT_MIN && layout <= this.LAYOUT_MAX) ? layout : this.LAYOUT_DEFAULT;  // Defaults to 5 if not reasonable
+        this.layout = (Number.isInteger(layout) && layout >= this.LAYOUT_MIN && layout <= this.LAYOUT_MAX) ? layout : this.LAYOUT_DEFAULT;
 
         this.force_disclaimer = force_disclaimer || this.DISCLAIMER_FORCE_READ
         this.disclaimer_content = disclaimer_content || this.DISCLAIMER_CONTENT_ELEMENTS_DEFAULT  // Can be a list, string or something else that can be interpreted as DOM/jQuery elements :)
@@ -101,7 +101,7 @@ class BingoApp {
         
         // Ensure reasonable seed by checking get parameters first, then if something is declared when constructing the app, and then generating a new seed as fallback
         this.seed = this.get_seed_from_url() || seed || this.generate_seed()
-        // In case someone inputs something bad
+        // Malformed seeds from URL or caller must not reach the storage keys
         if (this.validate_seed() !== true) {
             this.log('Invalid seed detected, generating board from new seed')
             this.seed = this.generate_seed()
@@ -112,10 +112,8 @@ class BingoApp {
         // Prune boards left untouched for longer than reap_after_days before loading
         this.#reap_boards()
 
-        // Load board from localstorage if exists
         this.board = this.get_local_board()
 
-        // Generate board layout if not already created by loading
         if (this.board === null){
             // With too few points to build even the smallest board, show an error instead of a board
             if (this.points.length < this.LAYOUT_MIN * this.LAYOUT_MIN) {
@@ -137,13 +135,10 @@ class BingoApp {
         // Read back layout in case it's off from expected, should not be needed but just in case
         this.layout = this.board.layout
 
-        // Render application/game board
         this.render()
 
-        // Evaluate game state
         this.evaluate_state()
 
-        // Handle mandatory disclaimer
         this.#view_disclaimer_if_necessary()
     }
 
@@ -193,8 +188,8 @@ class BingoApp {
                     "z-index": "-1"
                 }))
                 this.log("CONFETTI!");
-                try { 
-                    //If the required library exists, we can run this
+                try {
+                    // confetti-js is optional; the generator throws when the CDN script never loaded
                     const confettiSettings = { "target": "rain", "max": "80", "size": "3", "animate": true, "props": ["square", "line"], "colors": [[165, 104, 246], [230, 61, 135], [0, 199, 228], [253, 214, 126]], "clock": "25" };
                     const confetti = new ConfettiGenerator(confettiSettings);
                     confetti.render();
@@ -425,7 +420,7 @@ class BingoApp {
         const index = parseInt(event.target.closest('.bingo-cell').dataset.bingoSquareIndex)
         this.debug('Toggling ' + this.board.board[index].text + ' to ' + !this.board.board[index].checked)
         
-        this.board.board[index].checked = !this.board.board[index].checked // Flip checked when pressed
+        this.board.board[index].checked = !this.board.board[index].checked
         
         this.set_local_board()
         this.render()
@@ -443,18 +438,16 @@ class BingoApp {
             return x - Math.floor(x);
         };
         this.debug('Shuffling board')
+        // Fisher-Yates fed by the seeded PRNG, so the same seed always yields the same board
         while (0 !== current_index) {
-            // Pick a remaining element...
             random_index = Math.floor(pseudo_random() * current_index);
             current_index -= 1;
 
-            // And swap it with the current element.
             temporary_value = points[current_index];
             points[current_index] = points[random_index];
             points[random_index] = temporary_value;
         }
         this.debug('Arranging board')
-        // Slice and populate data
         const board = points.slice(0, this.layout * this.layout)
         const board_data = []
         for (let i = 0; i < board.length; i++) {
@@ -507,7 +500,6 @@ class BingoApp {
         }
     }
 
-    // Dialogue stuff
     #default_win_callback() {
         const content = $('<div>').append(
             $('<p>').text('Du fick bingo!'),
