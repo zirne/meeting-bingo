@@ -11,12 +11,12 @@ Run by opening src/index.html in a modern browser. Verify manually (no test suit
 
 ## Source of truth = code, not README
 README is outdated. Real entrypoint is src/index.html -> `new BingoApp()` + `new
-Menu(app)`. BingoApp's constructor (src/app.js:70) is POSITIONAL and these args are
+Menu(app)`. BingoApp's constructor (src/app.js:73) is POSITIONAL and these args are
 the customization hooks (points, element, layout, debug, seed, win_callback,
-disclaimer content/force):
+disclaimer content/force, reap age):
 
     BingoApp(input_points, parent_element, layout, debug, seed,
-             win_callback, disclaimer_content, force_disclaimer)
+             win_callback, disclaimer_content, force_disclaimer, reap_after_days)
 
 Args are POSITIONAL. Never write `key=value` style args (variations/ used to do
 this and was fixed in 3.0.0) - it is not real JS, it only ran by sloppy-mode
@@ -74,6 +74,9 @@ attr or the browser blocks it:
 Board lives in localStorage under `meeting-bingo:<seed>` (saved board data is
 validated on load; legacy un-prefixed `<seed>`/`disclaimer` keys are migrated),
 mirrored to URL ?board=<hex>.
+Boards carry a `last_modified` timestamp (stamped on every save); on startup
+BingoApp reaps all `meeting-bingo:<seed>` keys older than reap_after_days
+(default 30; boards with missing/unparseable timestamps are reaped too).
 "Generate new board" strips the query via location.replace(pathname). Reset = drop
 the query param (or clear localStorage).
 

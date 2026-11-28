@@ -16,7 +16,7 @@ Initiate the app from your own script:
 
 ```js
 $(document).ready(function () {
-    app = new BingoApp(input_points, parent_element, layout, debug, seed, win_callback, disclaimer_content, force_disclaimer);
+    app = new BingoApp(input_points, parent_element, layout, debug, seed, win_callback, disclaimer_content, force_disclaimer, reap_after_days);
 });
 ```
 
@@ -30,6 +30,9 @@ All arguments are positional and optional (defaults in parentheses):
 - `win_callback`: function called when the player gets bingo (builtin dialog)
 - `disclaimer_content`: list/string/jQuery elements shown in the disclaimer dialog (builtin)
 - `force_disclaimer`: show the disclaimer once on first visit (`true`)
+- `reap_after_days`: boards untouched for this many days are deleted from local
+  storage on startup; invalid values fall back to the default (`30`); pass a
+  huge number to effectively never reap
 
 A worked example of a customized site (own points, disclaimer, win callback and menu) lives in [variations/regeringsbildningsbingo.se](./variations/regeringsbildningsbingo.se).
 
