@@ -58,6 +58,8 @@ class BingoApp {
         'Mötesordförande börjar argumentera för en ståndpunkt i sakfråga',
     ];
     LAYOUT_DEFAULT = 5;
+    REAP_AFTER_DAYS_DEFAULT = 30
+    MILLISECONDS_PER_DAY = 86400000
     DISCLAIMER_CONTENT_ELEMENTS_DEFAULT = [
         $('<p>').text("Det här är HUMOR."),
         $('<p>').text("Listan kan med fördel användas av folk som varit på för många årsmöten och är lite trötta på saker som inte fungerar."),
@@ -68,10 +70,10 @@ class BingoApp {
     DISCLAIMER_FORCE_READ = true
     STORAGE_PREFIX = 'meeting-bingo'
     
-    constructor(input_points=null, parent_element=null, layout=null, debug=null, seed=null, win_callback=null, disclaimer_content=null, force_disclaimer=null) {
+    constructor(input_points=null, parent_element=null, layout=null, debug=null, seed=null, win_callback=null, disclaimer_content=null, force_disclaimer=null, reap_after_days=null) {
         this.debug_enabled = debug || false
         this.app_name = 'BingoApp';
-        this.app_version = '3.1.0';
+        this.app_version = '3.2.0';
         this.log('Application initiated')
         this.debug('Debug mode activated')
 
@@ -83,6 +85,7 @@ class BingoApp {
 
         this.force_disclaimer = force_disclaimer || this.DISCLAIMER_FORCE_READ
         this.disclaimer_content = disclaimer_content || this.DISCLAIMER_CONTENT_ELEMENTS_DEFAULT  // Can be a list, string or something else that can be interpreted as DOM/jQuery elements :)
+        this.reap_after_days = (Number.isInteger(reap_after_days) && reap_after_days >= 0) ? reap_after_days : this.REAP_AFTER_DAYS_DEFAULT
         
         // Ensure reasonable seed by checking get parameters first, then if something is declared when constructing the app, and then generating a new seed as fallback
         this.seed = this.get_seed_from_url() || seed || this.generate_seed()
@@ -94,6 +97,9 @@ class BingoApp {
         // Push seed to URL bar to ensure that it exists in case of reload
         this.set_seed_to_url(this.seed)
         
+        // Prune boards left untouched for longer than reap_after_days before loading
+        this.#reap_boards()
+
         // Load board from localstorage if exists
         this.board = this.get_local_board()
 
@@ -233,7 +239,28 @@ class BingoApp {
 
     set_local_board() {
         this.debug('Pushing state to local storage')
+        this.board.last_modified = Date.now()
         window.localStorage.setItem(this.board_storage_key(), JSON.stringify(this.board))
+    }
+
+    #reap_boards() {
+        this.debug('Reaping boards older than ' + this.reap_after_days + ' days')
+        const cutoff = Date.now() - this.reap_after_days * this.MILLISECONDS_PER_DAY
+        const keys = Object.keys(window.localStorage).filter(
+            (key) => key.startsWith(this.STORAGE_PREFIX + ':') && key !== this.STORAGE_PREFIX + ':disclaimer')
+        let reaped = 0
+        keys.forEach((key) => {
+            let data = null
+            try { data = JSON.parse(window.localStorage.getItem(key)) } catch (e) {}
+            // Unreadable, malformed or pre-timestamp boards go too, they predate the reaper
+            if (!data || !Number.isInteger(data.last_modified) || data.last_modified < cutoff) {
+                window.localStorage.removeItem(key)
+                reaped++
+            }
+        })
+        if (reaped > 0) {
+            this.debug('Reaped ' + reaped + ' old boards')
+        }
     }
 
     render() {
@@ -359,7 +386,8 @@ class BingoApp {
             'board_id': this.seed,
             'layout': this.layout,
             'board': board_data,
-            'won': false
+            'won': false,
+            'last_modified': Date.now()
         }
         this.debug('Finished board generation: ' + JSON.stringify(data))
         return data
