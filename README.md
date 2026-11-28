@@ -47,5 +47,8 @@ confetti-js (https://www.npmjs.com/package/confetti-js) - optional, win celebrat
 
 Bootstrap 3 (https://getbootstrap.com/) - only used by the standalone page layout, not required for integration
 
+# Roadmap
+Ideas and planned work are tracked in [ROADMAP.md](./ROADMAP.md).
+
 # Bugs
 Report bugs and other issues here on github.
