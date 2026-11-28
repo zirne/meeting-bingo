@@ -457,19 +457,17 @@ class BingoApp {
         const diag = $('<div>').attr("id", "dialog").attr("title", title).html(content);
         $(this.parent_element).append(diag);
 
-        $( function () {
-            $("#dialog").dialog({
-                autoOpen: true, //Autoopen is OK since we're creating the element dynamically, and calling open manually can lead to element not initialized properly before call
-                modal: true,
-                width: "40%",
-                buttons: {
-                    OK: function () {
-                        $(this).dialog("close");
-                        $(this).dialog("destroy");
-                        $(this).remove();
-                    }
-                },
-            });
+        diag.dialog({
+            autoOpen: true, //Autoopen is OK since we're creating the element dynamically, and calling open manually can lead to element not initialized properly before call
+            modal: true,
+            width: "40%",
+            buttons: {
+                OK: function () {
+                    $(this).dialog("close");
+                    $(this).dialog("destroy");
+                    $(this).remove();
+                }
+            },
         });
     }
 }
