@@ -28,6 +28,17 @@ Args are POSITIONAL. Never write `key=value` style args (variations/ used to do
 this and was fixed in 3.0.0) - it is not real JS, it only ran by sloppy-mode
 accident.
 
+## Scope: ADRs and rules govern the core, integrations are example code
+The core is src/app.js + style.css plus the embedding contract (constructor
+args, ?board= and localStorage semantics, CSS hooks). src/menu.js,
+src/index.html and variations/<site>/ are example integrations: sample code
+showing how to build UI atop the core. They run in production (the standalone
+site and regeringsbildningsbingo.se), so they must work - keep them synced
+(tools/sync-variations) and covered by tools/verify/ - but their internal shape
+is not decision-frozen: refactor or rewrite them freely. ADRs, the Design
+intent list and AGENTS rules bind the core and its embedding contract;
+integration internals need no records unless a change touches that contract.
+
 ## Design intent (do not "fix" these)
 Short list of guarded conclusions; the rationale, alternatives and costs behind
 each are recorded in ADR.md.

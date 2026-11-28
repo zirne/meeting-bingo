@@ -27,6 +27,10 @@ change can disagree with a *record* instead of rediscovering the argument.
 - Backfilled records are dated when they were written down, with a note that
   the decision predates the record. Line numbers refer to `src/` at the time
   of writing and may drift.
+- **Scope:** records bind the core (`src/app.js` + `src/style.css` + the
+  embedding contract). Example integrations (`src/menu.js`, `src/index.html`,
+  `variations/`) are kept working but are not themselves decision subjects
+  (ADR-0026).
 
 ## Index
 
@@ -34,6 +38,7 @@ change can disagree with a *record* instead of rediscovering the argument.
 | --- | --- | --- | --- |
 | 0001 | Governance | ADR acceptance is a human decision; agents draft | Proposed |
 | 0002 | Governance | Four docs, four jobs: AGENTS, ROADMAP, ISSUES, ADR | Draft |
+| 0026 | Governance | Governance binds the core; integrations are example code | Proposed |
 | 0003 | Architecture | Vanilla JS + jQuery, no build step, no backend | Draft |
 | 0004 | Architecture | BingoApp is the embeddable core; Menu is an optional layer | Draft |
 | 0005 | Architecture | One app and one dialog per page | Draft |
@@ -139,6 +144,42 @@ resolved ISSUES.md question yields an ADR. Docs drift if edited singly, so
 cross-references are expected rather than avoided.
 
 Related: ADR-0001 (who may accept what this file records).
+
+## ADR-0026: Governance binds the core; integration code is example code
+
+Date: 2026-11-28   Status: Proposed   Category: Governance
+
+Context: AGENTS rules and ADRs read as if they freeze every tracked file, but
+the repo deliberately ships example integrations (src/menu.js, src/index.html,
+variations/<site>/) that also run in production - the standalone site and
+regeringsbildningsbingo.se. Unclear scope risks either freezing sample code or
+excusing real breakage.
+
+Decision: ADRs, the AGENTS Design intent list and the AGENTS rules bind the
+core: src/app.js, src/style.css and the embedding contract (constructor args,
+?board= and localStorage semantics, CSS hooks). Integration code is example
+code: its internal shape is freely refactorable without records, while still
+being production-expectation code that must work - kept in sync via
+tools/sync-variations and exercised by tools/verify/. An integration change
+needs a record only when it touches the embedding contract (then the contract
+is what the record governs).
+
+Alternatives:
+- Govern integrations like the core. Cons: freezes sample code against the
+  "customizable + embeddable" intent; every menu tweak would demand a record.
+- Treat integrations as disposable demos. Cons: they really serve production
+  sites; a broken variation is a real user-facing bug, not demo noise.
+
+Consequences: integration bugs are ordinary fixes with no ADR ceremony; core
+contract changes keep requiring records plus AGENTS bullet updates; verify
+harness coverage of integration paths stays mandatory as a working guarantee,
+not a design constraint.
+
+Evidence: AGENTS.md "Scope" section; ADR.md Governance scope bullet;
+tools/sync-variations; tools/verify/ runs through Menu.
+
+Related: ADR-0001 (governance), ADR-0004 (BingoApp core vs optional Menu),
+ADR-0007 (variations as integration example).
 
 ## ADR-0003: Vanilla JS + jQuery, no build step, no backend
 
