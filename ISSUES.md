@@ -215,9 +215,9 @@ self-contained but invites divergence.
 - `app_version = '3.2.0'` (src/app.js:76) on the `3.2.1` branch: shown in the Om
   dialog title and every console log line. Use `tools/bump-version <X.Y.Z>` at
   release time (it warns when branch and version disagree).
-- README.md:51 still says "Bootstrap 3" while both pages load Bootstrap 5.3.9.
-  README is declared non-authoritative, and the "Bootstrap 3's font stack"
-  comment in src/style.css:10 is intentional; only the README line is stale.
+- RESOLVED: README.md no longer says "Bootstrap 3" (corrected on the 3.2.1
+  branch); the "Bootstrap 3's font stack" comment in src/style.css:10 remains
+  intentional.
 - `POINT_LIST_DEFAULT` and `DISCLAIMER_CONTENT_ELEMENTS_DEFAULT` are instance
   class fields, so a 56-entry array plus five jQuery elements are rebuilt per
   instance (harmless with the singleton-per-page model, noting it only because
@@ -268,7 +268,7 @@ below recorded 2026-11-28 on the 3.2.1 branch (headless Chrome 158).
 `variations/*/app.js` + `style.css` copies (LAYOUT_MIN/MAX, storage probe,
 strict board-data validation, too-few-points notice + layout shrinking,
 notice rendering, replaceState, cookies guard) was ported into `src/` on the
-3.2.1 branch (ADRs 0019-0022) and the copies refreshed. `tools/sync-variations`
+3.2.1 branch (ADRs 0013, 0020-0022) and the copies refreshed. `tools/sync-variations`
 now refreshes the copies from `src/` (copy mode) or reports drift (`--check`,
 exit 1) - run it before releases; if copies ever lead src again, port into
 `src/` first.
