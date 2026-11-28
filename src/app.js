@@ -79,6 +79,12 @@ class BingoApp {
         this.log('Application initiated')
         this.debug('Debug mode activated')
 
+        // Detect blocked/unavailable localStorage up front so the app can run without persistence
+        this.storage_ok = this.#probe_storage()
+        if (!this.storage_ok) {
+            this.log('Local storage is blocked, the app will run without saving anything')
+        }
+
         this.win_callback = typeof win_callback === 'function' ? win_callback : () => this.#default_win_callback();
 
         this.points = input_points || this.POINT_LIST_DEFAULT;  // Load explicitly set points, else the builtin list
@@ -124,6 +130,13 @@ class BingoApp {
     }
 
     #view_disclaimer_if_necessary() {
+        if (!this.storage_ok) {
+            if (this.force_disclaimer) {
+                this.log('Disclaimer read state cannot be stored, displaying it for this load')
+                this.disclaimer()
+            }
+            return
+        }
         let state = window.localStorage.getItem(this.STORAGE_PREFIX + ':disclaimer')
         if (state === null) {
             const legacy_state = window.localStorage.getItem('disclaimer')
@@ -210,7 +223,22 @@ class BingoApp {
         return this.STORAGE_PREFIX + ':' + this.seed
     }
 
+    #probe_storage() {
+        const probe_key = this.STORAGE_PREFIX + ':storage-probe'
+        try {
+            window.localStorage.setItem(probe_key, '1')
+            window.localStorage.removeItem(probe_key)
+            return true
+        } catch (e) {
+            return false
+        }
+    }
+
     get_local_board() {
+        if (!this.storage_ok) {
+            this.debug('Storage is blocked, nothing to load')
+            return null
+        }
         this.debug('Getting state from local storage')
         const key = this.board_storage_key()
         let raw = window.localStorage.getItem(key)
@@ -240,12 +268,20 @@ class BingoApp {
     }
 
     set_local_board() {
+        if (!this.storage_ok) {
+            this.debug('Storage is blocked, skipping save')
+            return
+        }
         this.debug('Pushing state to local storage')
         this.board.last_modified = Date.now()
         window.localStorage.setItem(this.board_storage_key(), JSON.stringify(this.board))
     }
 
     #reap_boards() {
+        if (!this.storage_ok) {
+            this.debug('Storage is blocked, nothing to reap')
+            return
+        }
         this.debug('Reaping boards older than ' + this.reap_after_days + ' days')
         const cutoff = Date.now() - this.reap_after_days * this.MILLISECONDS_PER_DAY
         const keys = Object.keys(window.localStorage).filter(
@@ -286,6 +322,10 @@ class BingoApp {
         });
 
         const board = $('<div>', { 'class': 'bingo-board' });
+
+        if (!this.storage_ok) {
+            wrapper.append($('<div>', { 'class': 'bingo-notice bingo-notice-warning' }).text('Din webbläsare blockerar lokal lagring, så brickan och ditt framsteg kan inte sparas. Allt nollställs när du laddar om sidan.'));
+        }
 
         for (let index = 0; index < totalCells; index++) {
             const square = this.board.board[index];
@@ -464,6 +504,7 @@ class BingoApp {
 
     cookies() {
         const clear_link = $('<a>').attr('href', '#').text('här').on('click', () => {
+            if (!this.storage_ok) return
             Object.keys(window.localStorage)
                 .filter((key) => key.startsWith(this.STORAGE_PREFIX + ':'))
                 .forEach((key) => window.localStorage.removeItem(key))

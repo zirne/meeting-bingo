@@ -46,6 +46,9 @@ each are recorded in ADR.md.
   boards) and stays minimal: query only, never path or hash.
 - The forced disclaimer is once per browser (meeting-bingo:disclaimer), shared
   across all boards - intended.
+- When localStorage is blocked, the app runs on purpose: non-persistent mode
+  with a warning notice (disclaimer reshown each load if forced). Do not
+  "fix" it back into a crash or into silent persistence loss.
 - BingoApp never depends on Menu. Menu is an optional convenience layer used on
   standalone self-hosted sites (the variations pattern); the bingo core must
   stay usable and silent on third-party sites that have their own UI, without

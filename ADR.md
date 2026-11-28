@@ -40,6 +40,7 @@ the same arguments.
 | 0016 | variations/ is the integration example, core copies gitignored | Draft |
 | 0017 | Four docs, four jobs: AGENTS, ROADMAP, ISSUES, ADR | Draft |
 | 0018 | Tooling is zero-dependency scripts under tools/ | Accepted |
+| 0019 | App degrades to non-persistent mode when localStorage is blocked | Accepted |
 
 ## Template
 
@@ -565,3 +566,35 @@ just not using them.
 
 Evidence: AGENTS.md "No build/test/lint tooling" (as amended);
 ADR-0001 Consequences, ADR-0016 Consequences; tools/checksummer.
+
+## ADR-0019: App degrades to non-persistent mode when localStorage is blocked
+
+Date: 2026-11-28   Status: Accepted
+
+Context: Private-mode browsers and storage-blocking extensions make
+`localStorage.setItem` throw, so the original code crashed (or silently
+misbehaved) at construction for a nontrivial slice of visitors. Storage is the
+app's only state layer (ADR-0010), but the board itself needs nothing
+persistent to be playable once.
+
+Decision: probe localStorage at construction (`storage_ok`). When false: skip
+every storage touch (load, save, reap, disclaimer flag, Kakor clear-link),
+render the board with a Swedish warning notice that progress will not survive
+a reload, and if `force_disclaimer` is on show the disclaimer on every load
+(the read-flag cannot persist). `storage_ok` is public state integrators may
+read.
+
+Alternatives:
+- Refuse to run, show an error notice. Pros: fully honest, no lost-progress
+  surprise. Cons: punishes visitors who just want to play once; the board is
+  perfectly usable ephemerally.
+- Run silently without persistence. Pros: fewer strings. Cons: progress
+  vanishes on reload with no explanation, which reads as a bug.
+
+Consequences: ADR-0010's promises (persistence, share-and-restore) only hold
+where storage is available; on blocked browsers the URL mirror still exists but
+a reload regenerates the board instead of restoring it. The storage-probe key
+is self-cleaning and harmlessly reaped if cleanup fails.
+
+Evidence: src/app.js #probe_storage()/storage_ok guards; src/style.css
+.bingo-notice-warning.
