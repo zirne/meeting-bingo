@@ -210,8 +210,6 @@ class BingoApp {
         const layout = this.board.layout;
         const totalCells = layout * layout;
 
-        const focused_index = document.activeElement?.closest('.bingo-cell')?.dataset?.bingoSquareIndex ?? null;
-
         let wrapper = $('<div>', {
             'class': 'bingo-embed-wrapper',
             'lang': 'sv',
@@ -226,16 +224,7 @@ class BingoApp {
             let cell = $('<div>', {
                 'data-bingo-square-index': index,
                 'class': 'bingo-cell',
-                'role': 'button',
-                'tabindex': '0',
-                'aria-pressed': String(square.checked),
-                'click': this.toggle_square.bind(this),
-                'keydown': (event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        this.toggle_square(event);
-                    }
-                }
+                'click': this.toggle_square.bind(this)
             }).append($('<span>').text(square.text));
 
 
@@ -248,11 +237,6 @@ class BingoApp {
 
         wrapper.append(board);
         root_element.empty().append(wrapper);
-
-        if (focused_index !== null) {
-            const refocus = wrapper.find(`[data-bingo-square-index="${focused_index}"]`);
-            if (refocus.length) refocus[0].focus();
-        }
 
         // Fit text immediately and re-fit whenever the unknown parent div changes size
         this.fit_text(wrapper);
