@@ -58,6 +58,8 @@ class BingoApp {
         'Mötesordförande börjar argumentera för en ståndpunkt i sakfråga',
     ];
     LAYOUT_DEFAULT = 5;
+    LAYOUT_MIN = 4;
+    LAYOUT_MAX = 7;
     REAP_AFTER_DAYS_DEFAULT = 30
     MILLISECONDS_PER_DAY = 86400000
     DISCLAIMER_CONTENT_ELEMENTS_DEFAULT = [
@@ -81,7 +83,7 @@ class BingoApp {
 
         this.points = input_points || this.POINT_LIST_DEFAULT;  // Load explicitly set points, else the builtin list
         this.parent_element = parent_element || '#bingo-container';
-        this.layout = (Number.isInteger(layout) && layout >= 4 && layout <= 7) ? layout : this.LAYOUT_DEFAULT;  // Defaults to 5 if not reasonable
+        this.layout = (Number.isInteger(layout) && layout >= this.LAYOUT_MIN && layout <= this.LAYOUT_MAX) ? layout : this.LAYOUT_DEFAULT;  // Defaults to 5 if not reasonable
 
         this.force_disclaimer = force_disclaimer || this.DISCLAIMER_FORCE_READ
         this.disclaimer_content = disclaimer_content || this.DISCLAIMER_CONTENT_ELEMENTS_DEFAULT  // Can be a list, string or something else that can be interpreted as DOM/jQuery elements :)
