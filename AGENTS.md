@@ -23,6 +23,8 @@ this and was fixed in 3.0.0) - it is not real JS, it only ran by sloppy-mode
 accident.
 
 ## Design intent (do not "fix" these)
+Short list of guarded conclusions; the rationale, alternatives and costs behind
+each are recorded in ADR.md.
 - Exactly one BingoApp and one dialog per page (singleton). The fixed id="dialog"
   and the single-dialog teardown are intentional; do not design for multiple
   embedded instances.
@@ -60,6 +62,8 @@ accident.
   Those copies are gitignored on purpose (local test convenience, no stored
   duplicates) - refresh them from src/ when testing, and prefer changing src/.
 - tools/checksummer -> prints sha256-... SRI for a CDN url.
+- ADR.md -> architecture decision records: why a choice was made, what it bought
+  and cost, which record supersedes it. AGENTS.md only carries the conclusions.
 
 ## Integration model (the headliner)
 Customize a board by NOT editing the core: pass constructor args (points, layout,
@@ -106,7 +110,11 @@ the query param (or clear localStorage).
 - Future work (not implemented): see ROADMAP.md; keep it updated instead of
   duplicating plans here. Known/suspected bugs and open design questions belong
   in ISSUES.md (ROADMAP = plans only); read ISSUES.md before re-reviewing the
-  same ground.
+  same ground. Decided choices belong in ADR.md.
+- Architecture/behaviour choices: append a record to ADR.md (append-only -
+  supersede an old record, never rewrite it) and keep the Design intent bullets
+  here as the short "do not break" list. Changing a choice means a new ADR plus
+  the matching bullet update.
 - Git identity: use the repo's existing git user (`git config user.name/email`);
   never set/assume another identity. A placeholder config misattributed a batch
   of commits in 3.0.0 and had to be rewritten + force-pushed.
