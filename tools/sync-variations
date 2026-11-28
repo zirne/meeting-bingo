@@ -1,0 +1,48 @@
+#!/bin/bash
+# Refresh (or drift-check) the gitignored app.js/style.css copies that make
+# variations/<site>/index.html openable. ADR-0016: src/ is the source of truth;
+# the copies exist only as local test convenience. If copies ever contain work
+# that src/ lacks, port it INTO src/ first, then re-run in copy mode.
+
+set -euo pipefail
+
+usage() {
+    echo "usage: $(basename "$0") [--check]" >&2
+    echo "  (no args)  copy src/app.js + src/style.css into every variations/<site>/" >&2
+    echo "  --check    report drift/missing copies, exit 1 if any, copy nothing" >&2
+}
+
+mode="copy"
+case "${1:-}" in
+    --check) mode="check" ;;
+    -h|--help) usage; exit 0 ;;
+    "") ;;
+    *) usage; exit 2 ;;
+esac
+
+cd "$(dirname "$0")/.."
+drift=0
+
+for site_dir in variations/*/; do
+    [ -d "$site_dir" ] || continue
+    for file in app.js style.css; do
+        if [ "$mode" = "copy" ]; then
+            cp "src/$file" "$site_dir$file"
+            echo "copied   src/$file -> $site_dir$file"
+        elif [ ! -f "$site_dir$file" ]; then
+            echo "MISSING  $site_dir$file (run tools/sync-variations to create it)"
+            drift=1
+        elif cmp -s "src/$file" "$site_dir$file"; then
+            echo "ok       $site_dir$file"
+        else
+            echo "DRIFT    $site_dir$file differs from src/$file"
+            drift=1
+        fi
+    done
+done
+
+if [ "$mode" = "check" ] && [ "$drift" -ne 0 ]; then
+    echo "drift found: refresh from src/ with tools/sync-variations - but if the" \
+         "copies contain work src/ lacks, port that work into src/ first" >&2
+    exit 1
+fi

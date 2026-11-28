@@ -73,6 +73,9 @@ each are recorded in ADR.md.
   Those copies are gitignored on purpose (local test convenience, no stored
   duplicates) - refresh them from src/ when testing, and prefer changing src/.
 - tools/checksummer -> prints sha256-... SRI for a CDN url.
+- tools/sync-variations -> copies the gitignored variations/<site>/ app.js +
+  style.css from src/ (--check mode reports drift and exits 1). src/ always
+  wins; never port changes from the copies back by hand.
 - ADR.md -> architecture decision records: why a choice was made, what it bought
   and cost, which record supersedes it. AGENTS.md only carries the conclusions.
 

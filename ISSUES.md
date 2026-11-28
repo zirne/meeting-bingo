@@ -5,8 +5,9 @@ yet; most entries are blocked on a design decision. Per AGENTS.md: settle the
 intended behaviour first, then fix - and weigh the listed options' pros/cons.
 
 Line numbers refer to `src/` at the tip of the `3.2.1` branch. The gitignored
-`variations/*/app.js` and `variations/*/style.css` are **not** in sync with
-`src/` (see "Process / tooling" at the bottom) - never use them as a reference.
+`variations/*/app.js` and `variations/*/style.css` are kept in sync with `src/`
+by `tools/sync-variations` (see "Process / tooling" at the bottom) - `src/` is
+still the only reference.
 
 ## Crash and broken-hook class
 
@@ -234,14 +235,11 @@ Nothing here is confirmed by execution; there is no test tooling.
 
 ## Process / tooling
 
-- `variations/*/app.js` and `variations/*/style.css` are gitignored copies and
-  are currently *ahead of* `src/`: they contain an untracked WIP set (`LAYOUT_MIN`
-  /`LAYOUT_MAX`, a `#probe_storage()`/`storage_ok` path for localStorage being
-  blocked plus a warning banner, a strict `#is_valid_board_data()`, a too-few-points
-  notice with layout shrinking, `#render_notice()` and `.bingo-notice*` CSS,
-  `pushState` -> `replaceState`, a `storage_ok` guard in `cookies()`). Treat them
-  as stale drafts: refresh them from `src/`, never copy changes back, and fix the
-  tracked source.
-- Tooling note for later: a small script that copies `src/app.js` and
-  `src/style.css` into `variations/<site>/` (and ideally reports drift) would
-  remove the main way this repo can lose work.
+**RESOLVED:** the untracked WIP that had accumulated in the ignored
+`variations/*/app.js` + `style.css` copies (LAYOUT_MIN/MAX, storage probe,
+strict board-data validation, too-few-points notice + layout shrinking,
+notice rendering, replaceState, cookies guard) was ported into `src/` on the
+3.2.1 branch (ADRs 0019-0022) and the copies refreshed. `tools/sync-variations`
+now refreshes the copies from `src/` (copy mode) or reports drift (`--check`,
+exit 1) - run it before releases; if copies ever lead src again, port into
+`src/` first.
