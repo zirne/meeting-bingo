@@ -64,3 +64,6 @@ the query param (or clear localStorage).
 - Board = layout*layout cells; layout clamped 4-7 (default 5). Win = full row OR
   column only, no diagonals (check_rows()/check_cols()).
 - Git: default branch master; active work on branch 3.0.0; history uses PRs.
+- Git identity: use the repo's existing git user (`git config user.name/email`);
+  never set/assume another identity. A placeholder config misattributed a batch
+  of commits in 3.0.0 and had to be rewritten + force-pushed.
