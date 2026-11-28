@@ -56,6 +56,7 @@ change can disagree with a *record* instead of rediscovering the argument.
 | 0022 | Persistence | Stored board data is strictly validated; invalid boards regenerate | Draft |
 | 0023 | Persistence | Age-based reaping of stored boards | Draft |
 | 0024 | Persistence | Timestamp-less stored boards get stamped, not reaped | Proposed |
+| 0025 | Persistence | Kakor clear-link is a convenience, not a safe reset | Proposed |
 
 ## Template
 
@@ -810,3 +811,34 @@ Evidence: AGENTS.md "State / persistence"; src/app.js #reap_boards(),
 #is_valid_board_data().
 
 Related: Supersedes: ADR-0023 (part: missing/unparseable timestamp handling).
+
+## ADR-0025: Kakor clear-link is a convenience, not a safe reset
+
+Date: 2026-11-28   Status: Proposed   Category: Persistence
+
+Context: The Kakor dialog offers a link that removes all `meeting-bingo:*`
+storage keys. It does not touch the in-memory board, so continuing to play
+after clicking simply re-saves it (ISSUES.md asked whether this is a bug).
+
+Decision: the link is a convenience affordance for visitors who are
+"principiellt emot" having their data stored at all - the dialog frames it as
+"click here *and close the tab*". Using the page after the cleanup, and thereby
+re-saving the board, is the visitor's responsibility; the core does not add
+destructive in-page reset behaviour (regenerate, rerender, strip the query) for
+this dialog.
+
+Alternatives:
+- Real reset (clear + regenerate + rerender + strip `?board=`). Cons: a new
+  destructive path in a plain-text dialog; safe use needs a confirm step, which
+  is more machinery than an informational convenience deserves.
+- Rewording to remove the promise. Cons: the promise was already conditional on
+  closing the tab; the current text plus this record states the contract.
+
+Consequences: no confirm dialogs, no destructive core behaviour tied to the
+Kakor dialog, and the known quirk (click a square after clearing -> board
+survives in storage again) is documented intent, not a bug to fix.
+
+Evidence: src/app.js cookies().
+
+Related: see also ADR-0016 (disclaimer flag, also cleared by the link),
+ADR-0019 (what the keys are).

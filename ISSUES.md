@@ -120,17 +120,12 @@ the library.
   a library that does not want to be contained.
 
 ### "Delete my data" link does not delete - src/app.js:456-461
-The Kakor dialog's link removes the `meeting-bingo:*` keys but leaves the
-in-memory board and the rendered board intact, so the next click on any square
-re-saves the board; there is no re-render and no feedback. The dialog text
-promises "click this and close the tab", i.e. it may be intentional.
-
-Design question: real reset (regenerate + re-render + strip the query), or keep
-the close-the-tab contract and make the dialog honest about it?
-- Real reset: pros - does what it says; cons - destroys progress with one misclick
-  in a text-only dialog, needs a confirm step to be safe.
-- Clarify wording only: pros - one string change, no new destructive path;
-  cons - still a half-measure that a subsequent click undoes.
+**RESOLVED (by intent, ADR-0025):** the Kakor clear-link is an informational
+convenience, not an in-page reset. It removes the `meeting-bingo:*` keys; using
+the page afterwards (which re-saves the in-memory board) is explicitly the
+visitor's responsibility, which matches the dialog's "click here *and close the
+tab*" contract. A destructive regenerate-and-rerender reset was considered and
+rejected.
 
 ### History entries per page load - src/app.js:401-408
 **RESOLVED (ADR-0020):** the mirror now uses `replaceState`; Back leaves the
