@@ -122,7 +122,18 @@ the query param (or clear localStorage).
 - ES2022 (class fields, #private). Modern browsers only; no transpile.
 - No magic numbers - extract named constants (BingoApp class fields when the
   core uses them, e.g. MILLISECONDS_PER_DAY, REAP_AFTER_DAYS_DEFAULT).
-- Keep all user-facing strings/dialogs in Swedish.
+- Comments explain the WHY, not the WHAT: algorithms/behaviours that aren't
+  obvious at a glance (the seeded shuffle, text fitting), workarounds,
+  invariants, and why code is shaped the way it is (history semantics,
+  storage guards). Point at the ADR/ISSUES entry when one exists.
+- Never narrate what self-evident code does (`// flip checked when pressed`)
+  and never leave commented-out code. Update or delete a stale comment in the
+  same commit that changes the code it describes.
+- Comments and identifiers in English; user-facing strings/dialogs stay Swedish.
+- Console output goes through the core's this.log()/this.debug() (debug is the
+  flag-gated one) - no bare console.log outside log() itself.
+- Guard/validate at the public boundary (constructor args, stored board data),
+  then trust the values internally.
 - Board = layout*layout cells; layout clamped 4-7 (default 5), and a generated
   layout shrinks to what the point list can fill (ADR-0021). Win = full row OR
   column only, no diagonals (check_rows()/check_cols()).
