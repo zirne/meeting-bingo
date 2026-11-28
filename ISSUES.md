@@ -141,12 +141,10 @@ already regenerated - nothing to migrate, but the change is cosmetic enough that
 it can be mistaken for a no-op.
 
 ### `won` flag bookkeeping - src/app.js:112-118, 142-148, 173-177
-`board.won` stays `true` in storage once a board has won, so reloading a finished
-board replays the confetti but skips `win_callback()`/the win dialog.
-`evaluate_state()` sets `won = false` in memory only, without saving.
-
-Design question: is "win dialog once per board" intended? If yes, document it in
-AGENTS.md; if no, clear `won` when the state stops being winning and save it.
+**RESOLVED (ADR-0029):** `won` now mirrors the current winning state and is
+saved both directions; the constructor resets it in memory after load, so a
+still-winning board re-celebrates (dialog + confetti) on reload and a board
+that stopped winning tears down and flips `won` to `false` in storage.
 
 ### Disclaimer flag is set on display, not on acknowledgement - src/app.js:135-139
 `DISCLAIMER_FORCE_READ = true` implies the user must acknowledge, but the flag is

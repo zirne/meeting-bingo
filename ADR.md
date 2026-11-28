@@ -63,6 +63,7 @@ change can disagree with a *record* instead of rediscovering the argument.
 | 0023 | Persistence | Age-based reaping of stored boards | Draft |
 | 0024 | Persistence | Timestamp-less stored boards get stamped, not reaped | Proposed |
 | 0025 | Persistence | Kakor clear-link is a convenience, not a safe reset | Proposed |
+| 0029 | Persistence | Stored `won` mirrors the current winning state | Proposed |
 
 ## Template
 
@@ -926,3 +927,37 @@ Evidence: src/app.js cookies().
 
 Related: see also ADR-0016 (disclaimer flag, also cleared by the link),
 ADR-0019 (what the keys are).
+
+## ADR-0029: Stored `won` mirrors the current winning state
+
+Date: 2026-11-28   Status: Proposed   Category: Persistence
+
+Context: `board.won` was write-once, "has ever won" state: it stayed `true`
+forever in storage, so reloading a finished board replayed the confetti but
+silently skipped `win_callback()`/the win dialog, and `evaluate_state()` cleared
+it in memory without saving (ISSUES.md). Neither "once per board ever" nor
+"celebrate forever" was coherent once the celebration gained real teardown.
+
+Decision: `won` is state, not history. It is saved `true` when a win is handled
+and saved `false` when the board leaves the winning state; the constructor
+resets it in memory after loading, so a saved board that *is* currently winning
+celebrates (confetti + `win_callback`) again on every load, and a board that
+stopped winning can win anew. A win detected during the celebration delay is
+re-verified before firing.
+
+Alternatives:
+- Keep fire-once-per-board: pros - no repeat celebration on reload; cons - the
+  "once" memory lives in storage while its counterpart (celebration state) does
+  not, producing the confetti-without-dialog asymmetry; needs extra bookkeeping
+  to reset correctly.
+
+Consequences: reloading a finished board replays the win dialog and confetti
+until the user unchecks a square - accepted as the state model's cost; hosts
+that want one-shot behavior filter inside their own `win_callback`. Stored shape
+is unchanged (`won` kept, same field, so no migration).
+
+Evidence: src/app.js constructor reset, `evaluate_state()`, `#handle_winning()`;
+harness checks 5b/5c.
+
+Related: ADR-0012 (win definition), ADR-0027 (celebration lifecycle),
+ADR-0019 (board storage).

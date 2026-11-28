@@ -125,10 +125,26 @@ async function run_all() {
     dismiss_dialog();
 
     // 5: load path (storage -> board -> checked cells)
+    strip_board_param();
     construct('5', null, '#bingo-container', 5, true, TEST_SEED);
     ok('5. fresh app restores saved board with 5 checked cells',
        $('#bingo-container .bingo-cell.bingo-highlight').length === 5,
        `highlighted: ${$('#bingo-container .bingo-cell.bingo-highlight').length}`);
+
+    // 5b/5c: won mirrors the winning state (ADR-0029): load of a still-winning
+    // board celebrates again; leaving the win flips stored won to false.
+    await wait(900);
+    ok('5b. still-winning saved board re-celebrates on load (dialog + confetti)',
+       $('#dialog').is(':visible') && document.getElementById('rain') !== null, '');
+    dismiss_dialog();
+    $('#bingo-container .bingo-cell').eq(0).trigger('click');
+    const saved5 = JSON.parse(window.localStorage.getItem('meeting-bingo:' + TEST_SEED) || 'null');
+    ok('5c. leaving the win saves won:false and tears down the canvas',
+       saved5 && saved5.won === false && document.getElementById('rain') === null,
+       `won: ${saved5 && saved5.won}, rain: ${document.getElementById('rain') !== null}`);
+    $('#bingo-container .bingo-cell').eq(0).trigger('click');  // back to a winning board for later checks
+    await wait(900);
+    dismiss_dialog();
 
     // 6: strict validation (ADR-0022)
     window.localStorage.setItem(board_key,
@@ -136,6 +152,8 @@ async function run_all() {
     construct('6', null, '#bingo-container', 5, true, TEST_SEED);
     ok('6. corrupt stored board (layout 12) regenerates a 5x5 instead of a 12x12 or crash',
        cell_count() === 25, `cells: ${cell_count()}`);
+    await wait(900);  // the regenerated board is not winning, but earlier replays may still land
+    dismiss_dialog();
 
     // 9: fit_text overflow (ISSUES q3, automatable half)
     await wait(500);

@@ -137,6 +137,11 @@ class BingoApp {
         // Read back layout in case it's off from expected, should not be needed but just in case
         this.layout = this.board.layout
 
+        // `won` mirrors the current winning state, not "has ever won": a saved board
+        // that IS currently winning celebrates again on load and evaluate_state
+        // resyncs storage either way (ADR-0029)
+        this.board.won = false
+
         this.render()
 
         this.evaluate_state()
@@ -176,14 +181,19 @@ class BingoApp {
         } else {
             if (this.board.won) {
                 this.debug('Winning state ended, tearing down the celebration')
+                this.board.won = false
+                this.set_local_board()
                 this.#stop_confetti()
             }
-            this.board.won = false
         }
     }
 
     #handle_winning() {
         setTimeout(() => {
+            // The state can end during the delay (fast uncheck); don't celebrate a stale win
+            if (!(this.check_rows() || this.check_cols())) {
+                return
+            }
             this.#start_confetti()
             if (!this.board.won) {
                 this.board.won = true

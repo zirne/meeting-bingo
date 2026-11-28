@@ -51,6 +51,9 @@ each are recorded in ADR.md.
   .bingo-embed-wrapper z-index 1 - they layer together), torn down when the
   winning state ends. No confetti config knobs on purpose: custom celebration =
   your own win_callback (ADR-0027).
+- Stored `won` mirrors the current winning state, not "has ever won": a board
+  that IS winning celebrates again on load (dialog + confetti); one-celebration
+  filtering belongs in the integrator's win_callback (ADR-0029).
 - Interaction is pointer-only (click/tap, PC+tablet+phone). Cells are plain divs;
   no <button>/keyboard model is required.
 - Saved boards store the full literal prompt text on purpose. Changing
