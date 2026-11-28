@@ -265,6 +265,13 @@ class BingoApp {
         }
     }
 
+    #render_notice(text, extra_class = '') {
+        const wrapper = $('<div>', { 'class': 'bingo-embed-wrapper', 'lang': 'sv' });
+        const notice = $('<div>', { 'class': ('bingo-notice ' + extra_class).trim() }).text(text);
+        wrapper.append(notice);
+        $(this.parent_element).empty().append(wrapper);
+    }
+
     render() {
         this.debug('Rendering board');
         const root_element = $(this.parent_element);

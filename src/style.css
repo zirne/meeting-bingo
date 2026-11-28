@@ -74,6 +74,28 @@
   color: #ffffff;
 }
 
+.bingo-notice {
+  padding: 12px 16px;
+  font-size: 16px;
+  text-align: center;
+  color: #222222;
+  background-color: #f4f6f8;
+  border: 1px solid #888888;
+  box-sizing: border-box;
+}
+
+.bingo-notice-error {
+  color: #9a1f1f;
+  background-color: #fbeeee;
+  border-color: #9a1f1f;
+}
+
+.bingo-notice-warning {
+  color: #7a5b00;
+  background-color: #fdf6e3;
+  border-color: #b8960c;
+}
+
 .bingo-popup-container {
   width: 100%;
 }
