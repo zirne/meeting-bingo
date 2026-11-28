@@ -83,6 +83,8 @@ the query param (or clear localStorage).
 - Git: default branch master; active work on branch 3.0.0; history uses PRs.
 - Git: split work into small commits, one change each; readable history beats
   big omnibus commits.
+- Git: leave branches completely alone unless explicitly asked - never create,
+  rename, delete or switch branches on your own initiative.
 - Future work (not implemented): see ROADMAP.md; keep it updated instead of
   duplicating plans here.
 - Git identity: use the repo's existing git user (`git config user.name/email`);
