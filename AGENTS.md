@@ -1,0 +1,90 @@
+# AGENTS.md
+
+Basic bingo board app in vanilla JS + jQuery. The core is intentionally small;
+the whole point is that a bingo core can be customized and embedded into any
+site however the user prefers. No backend; all deps load from CDN. Hold this
+"customizable + embeddable" intent when weighing changes.
+
+## No build/test/lint tooling
+No package.json, lockfile, bundler, test, lint, or CI. Do NOT run npm/build/test.
+Run by opening src/index.html in a modern browser. Verify manually (no test suite).
+
+## Source of truth = code, not README
+README is outdated. Real entrypoint is src/index.html -> `new BingoApp()` + `new
+Menu()`. BingoApp's constructor (src/app.js:70) is POSITIONAL and these args are
+the customization hooks (points, element, layout, debug, seed, win_callback,
+disclaimer content/force):
+
+    BingoApp(input_points, parent_element, layout, debug, seed,
+             win_callback, disclaimer_content, force_disclaimer)
+
+Args are POSITIONAL. Never write `key=value` style args (variations/ used to do
+this and was fixed in 3.0.0) - it is not real JS, it only ran by sloppy-mode
+accident.
+
+## Design intent (do not "fix" these)
+- Exactly one BingoApp and one dialog per page (singleton). The fixed id="dialog"
+  and the single-dialog teardown are intentional; do not design for multiple
+  embedded instances.
+- Dialogs open inside the app's own parent_element container, never a hardcoded
+  global one.
+- Interaction is pointer-only (click/tap, PC+tablet+phone). Cells are plain divs;
+  no <button>/keyboard model is required.
+- Saved boards store the full literal prompt text on purpose. Changing
+  input_points or POINT_LIST_DEFAULT must NOT alter already-generated boards;
+  do not "optimize" storage to point indices.
+- A saved board's layout wins over the constructor arg; layout only shapes a
+  newly generated board.
+- The ?board=<hex> URL mirroring is intentional (survives reloads, shareable
+  boards) and stays minimal: query only, never path or hash.
+- The forced disclaimer is once per browser (meeting-bingo:disclaimer), shared
+  across all boards - intended.
+- BingoApp never depends on Menu. Menu is an optional convenience layer used on
+  standalone self-hosted sites (the variations pattern); the bingo core must
+  stay usable and silent on third-party sites that have their own UI, without
+  interfering with it.
+
+## Layout
+- src/app.js  -> BingoApp core: gen, persistence, render, win, dialogs.
+- src/menu.js -> Menu: navbar dialogs (thin wrapper over app + jQuery UI dialog).
+- src/index.html -> standalone page + init with DEFAULT config.
+- src/style.css -> grid via --grid-size custom prop (set by render()); CSS only.
+- variations/<site>/ -> the integration example: its own index.html + Menu that
+  pass custom points/disclaimer/win_callback to BingoApp. NOT self-contained:
+  index.html references app.js + style.css that must be copied in from src/.
+- tools/checksummer -> prints sha256-... SRI for a CDN url.
+
+## Integration model (the headliner)
+Customize a board by NOT editing the core: pass constructor args (points, layout,
+seed, win_callback, disclaimer) and/or supply your own Menu/index.html, as
+variations/ demonstrates. Keep app.js/style.css reusable/embeddable rather than
+forking them per site.
+
+## CDN deps use SRI integrity hashes
+All CDN deps are pinned to explicit versions (never reference unversioned
+upstream URLs, they can drift out from under the hash).
+If you change a CDN tag (or version) in any index.html, regenerate its integrity
+attr or the browser blocks it:
+
+    ./tools/checksummer <full-url>
+
+## State / persistence
+Board lives in localStorage under `meeting-bingo:<seed>` (saved board data is
+validated on load; legacy un-prefixed `<seed>`/`disclaimer` keys are migrated),
+mirrored to URL ?board=<hex>.
+"Generate new board" strips the query via location.replace(pathname). Reset = drop
+the query param (or clear localStorage).
+
+## Conventions / gotchas
+- ES2022 (class fields, #private). Modern browsers only; no transpile.
+- Keep all user-facing strings/dialogs in Swedish.
+- Board = layout*layout cells; layout clamped 4-7 (default 5). Win = full row OR
+  column only, no diagonals (check_rows()/check_cols()).
+- Git: default branch master; active work on branch 3.0.0; history uses PRs.
+- Git: split work into small commits, one change each; readable history beats
+  big omnibus commits.
+- Future work (not implemented): see ROADMAP.md; keep it updated instead of
+  duplicating plans here.
+- Git identity: use the repo's existing git user (`git config user.name/email`);
+  never set/assume another identity. A placeholder config misattributed a batch
+  of commits in 3.0.0 and had to be rewritten + force-pushed.
