@@ -104,7 +104,9 @@ the query param (or clear localStorage).
 - Git: leave branches completely alone unless explicitly asked - never create,
   rename, delete or switch branches on your own initiative.
 - Future work (not implemented): see ROADMAP.md; keep it updated instead of
-  duplicating plans here.
+  duplicating plans here. Known/suspected bugs and open design questions belong
+  in ISSUES.md (ROADMAP = plans only); read ISSUES.md before re-reviewing the
+  same ground.
 - Git identity: use the repo's existing git user (`git config user.name/email`);
   never set/assume another identity. A placeholder config misattributed a batch
   of commits in 3.0.0 and had to be rewritten + force-pushed.
